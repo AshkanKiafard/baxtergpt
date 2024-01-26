@@ -1,0 +1,26 @@
+# Protocol from 26.01.2024
+
+Participants:
+
+Protocol writer: Kristina
+
+## Progress so far
+
+* We have created a Git repository for your project: https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt
+  * You will get access shortly (look into you UK-email-mailboxes)
+* Basic rules during the project:
+  * All protocols need to be uploaded in Git - in a seperate folder
+  * Always check the calendar of the lab before entering it
+  * We want to see commits in Git: It is not sufficient to upload one commit at the end. This way we will see who of you contributed what. If you want to work together all the time, it is also fine. But make sure to note down who of you accomplished which task.
+  * For the start it is recommended to use the ihr_sdk like this `rosrun ihr_sdk setup.launch`
+    * There you will find out how to set up a planning scene (the green walls around Baxter that he will not be able to pass)
+  * You will find hardware which can be used in the middle wodden cabinet in the lab
+    * If you require more hardware, just let us know.
+
+## Next steps
+
+* The team members will prepare a tasks that need to be fulfilled, a time schedule and a task distribution
+
+## Next meeting
+
+02.01.2024 in presence
