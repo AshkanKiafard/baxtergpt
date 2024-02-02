@@ -1,5 +1,7 @@
 #!/usr/bin/python3
 
+# main script for getting a response from Baxter
+
 import ollama
 
 emotions = ['happy', 'sad', 'angry', 'confused']
@@ -17,7 +19,8 @@ def chat():
         
 def respond(req):   
     """
-    Baxter responds to request
+    req : string
+    Baxter responds to request (and prints it to the terminal)
     """
     messages.append({'role': 'user', 'content': req})
     stream = ollama.chat(
