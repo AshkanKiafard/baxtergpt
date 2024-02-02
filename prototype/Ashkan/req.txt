@@ -1,0 +1,9 @@
+#REQUIREMENTS#
+
+ollama:
+curl https://ollama.ai/install.sh | sh
+ollama run neural-chat
+
+whisper:
+pip install -U openai-whisper
+sudo apt update && sudo apt install ffmpeg
