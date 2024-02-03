@@ -7,3 +7,14 @@ ollama run neural-chat
 whisper:
 pip install -U openai-whisper
 sudo apt update && sudo apt install ffmpeg
+
+RealtimeTTS:
+sudo apt-get install portaudio19-dev
+pip install RealtimeTTS
+
+- Not sure: (Install if the mentioned reqs for RealtimeTTS were not enough). 
+*pip install pyttsx3
+*sudo apt-get install alsa-utils
+*sudo apt-get install pulseaudio
+sudo apt install espeak
+sudo apt-get install python-gnuradio-audio-portaudio
