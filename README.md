@@ -3,6 +3,7 @@
 ### TASKS FOR THE WEEK (05.02 - 09.02)
 
 ```[tasklist]
+### Tasks:
 - [ ] #1
 - [ ] #2
 - [ ] #3
@@ -11,7 +12,7 @@
 ```
 
 ### NEXT MEETING
-09.02 13:00 via Zoom https://uni-kassel.zoom.us/j/2172325568
+09.02 13:00 via Zoom: https://uni-kassel.zoom.us/j/2172325568
 
 
 
