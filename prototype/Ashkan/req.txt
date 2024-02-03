@@ -9,11 +9,18 @@ pip install -U openai-whisper
 sudo apt update && sudo apt install ffmpeg
 
 RealtimeTTS:
+Python 3.6+
+requests (>=2.31.0): to send HTTP requests for API calls and voice list retrieval
+PyAudio (>=0.2.13): to create an output audio stream
+stream2sentence (>=0.1.1): to split the incoming text stream into sentences
+pyttsx3 (>=2.90): System text-to-speech conversion engine
+
+Install with:
+pip install pyttsx3
 sudo apt-get install portaudio19-dev
 pip install RealtimeTTS
 
 - Not sure: (Install if the mentioned reqs for RealtimeTTS were not enough). 
-*pip install pyttsx3
 *sudo apt-get install alsa-utils
 *sudo apt-get install pulseaudio
 sudo apt install espeak
