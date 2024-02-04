@@ -19,8 +19,9 @@ def main():
         
 def stream_respond(req):
     """
-    req : string
     Baxter responds to request (and prints it to the terminal with stream)
+    Parameters:
+        req : string
     """
     messages.append({'role': 'user', 'content': req})
     stream = ollama.chat(
@@ -43,8 +44,9 @@ def stream_respond(req):
 
 def get_respond(req, context):
     """
-    req : string, context: list of dictionaries
     Baxter returns a responds (and the new context) to request with a given context
+    Parameters:
+        req : string, context: list of dictionaries
     """
     if context == None:
         context = [{'role': 'system', 'content': init_prompt}]
