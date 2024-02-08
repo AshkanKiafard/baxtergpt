@@ -184,7 +184,7 @@ if __name__ == "__main__":
     sleep(5)
 
     # Continue recording after pause
-    audio_serv.record()
+    audio_serv.record(5)
 
     # Play the audio file
     audio_serv.play()
