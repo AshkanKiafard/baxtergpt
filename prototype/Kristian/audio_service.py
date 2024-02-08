@@ -79,22 +79,56 @@ class AudioService:
         """
         Method used in record thread.
         """
+        if self._recording_method == "auto":
+            self._frames = []
+
         recorder = PvRecorder(self._FRAME_LENGTH, self._device_index)
         recorder.start()
 
-        print("\nRecording...")
+        output = recorder.read()
+        dots = ""
+        dots_wait = 0
+        if self._recording_method == "auto":
+            print("\nAwaiting sound", end=" ")
+            while len(list(filter(self._is_in_range, output))) < 100:
+                output = recorder.read()
+
+                if dots_wait == 15:
+                    print("\rAwaiting sound" + dots, end=" ")
+                    dots_wait = 0
+                    dots += "."
+
+                    if len(dots) == 4:
+                        dots = ""
+                dots_wait += 1
+
+
+        print("\r◉ Recording", end="")
         silent: int = 0
         while self._is_recording and silent < 60:
             output = recorder.read()
-            if self._recording_method == "auto" and len(list(filter(lambda a: a > 100 or a < -100, output))) < 100:
+            if self._recording_method == "auto" and len(list(filter(self._is_in_range, output))) < 100:
                 silent += 1
             else:
                 silent = 0
 
             self._frames += output
 
-        print("Recording finished")
+            if dots_wait == 15:
+                print("\r◉ Recording" + dots, end=" ")
+                dots_wait = 0
+                dots += "."
+
+                if len(dots) == 4:
+                    dots = ""
+            dots_wait += 1
+
+        print("\r◼ Recording finished")
         recorder.stop()
+
+    @staticmethod
+    def _is_in_range(var: int) -> bool:
+        return var > 100 or var < -100
 
     @staticmethod
     def _play_threading(path):
@@ -181,7 +215,7 @@ class AudioService:
             recording_thread.join()
         elif time != 0:
             sleep(time)
-            print("Recording paused")
+            print("\rRecording paused")
             self.pause_record()
 
     def play(self, path: str = _path):
