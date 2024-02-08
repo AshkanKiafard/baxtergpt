@@ -51,6 +51,9 @@ def get_respond(req, context):
     )['message']['content']
 
     emotion = re.search('\\[(.+?)\\]', answer).group(1)
+
+    answer = answer.replace(f'[{emotion}]', '').strip()
+
     if emotion not in emotions:
         emotion = 'happy'
 
