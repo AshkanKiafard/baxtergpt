@@ -201,7 +201,7 @@ class AudioService:
 if __name__ == "__main__":
     audio_serv = AudioService(recording_method="auto")
 
-    audio_serv.set_recording_device(0)
+    audio_serv.set_recording_device(1)
 
     audio_serv.record()
     audio_serv.save_recording()

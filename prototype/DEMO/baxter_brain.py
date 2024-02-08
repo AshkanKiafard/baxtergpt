@@ -6,7 +6,7 @@ import ollama
 import re
 
 emotions = ['happy', 'sad', 'angry', 'confused']
-init_prompt = f"As a red robot named Baxter, respond naturally as if you were a human. Start your answer by expressing your current emotion in brackets, like '[emotion] your response here.' You should only choose one of the following emotions: {emotions}. Do not choose any motion other than the ones provided."
+init_prompt = f"As a red robot named Baxter, respond naturally as if you were a human. Please keep your answers short. Start your answer by expressing your current emotion in brackets, like '[emotion] your response here.' You should only choose one of the following emotions: {emotions}. Do not choose any motion other than the ones provided."
 messages = [{'role': 'system', 'content': init_prompt}]
 
 def stream_respond(req):
@@ -24,7 +24,6 @@ def stream_respond(req):
 
     answer = ""
     for chunk in stream:
-        # TODO parse emotion 
         text = chunk['message']['content']
         print(text, end='', flush=True)
         answer += text
@@ -46,14 +45,18 @@ def get_respond(req, context):
     context.append({'role': 'user', 'content': req})
     answer = ollama.chat(
         model='neural-chat',
-        messages=messages,
+        messages=context,
         stream=False,
     )['message']['content']
 
-    emotion = re.search('\\[(.+?)\\]', answer).group(1)
-    if emotion not in emotions:
-        emotion = 'happy'
-
     context.append({'role': 'assistant', 'content': answer})
+
+    emotion = re.search('\\[(.+?)\\]', answer)
+    if emotion is not None:
+        emotion = emotion.group(1)
+    else:
+        emotion = "neutral"
+
+    answer = answer.replace(f'[{emotion}]', '').strip()
 
     return answer, emotion, context
