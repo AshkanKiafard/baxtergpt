@@ -9,9 +9,15 @@ import wave, struct, threading
 class AudioService:
     """
     Main class that is used to record audio lines via set recording device, save recording to a .wav files and play them through the speakers.
+
+    There are two ways of recording: manual (by default) and automatic.
+    The manual method allows you to begin recording and stop it at any place of the code with according methods.
+    The automatic method will begin the recording and await from user to stop speaking for at least two seconds.
+
     Please ensure that the correct recording device is set before you begin the recording process!
 
     Methods:
+        set_recording_method(recording_method: str) - sets the recording method to auto or manual.
         show_recording_devices() - prints an array of all available recording devices to terminal.
         set_recording_device(index: int) - sets the recording device from the devices array.
         set_output_path(path: str) - sets the record path for audio output.
@@ -34,6 +40,22 @@ class AudioService:
     _frames: list = []
     _is_recording: bool = True
     _automatic_save: bool = True
+    _recording_method: str
+
+    def __init__(self, recording_method: str = "manual", automatic_saving: bool = True):
+        self.set_recording_method(recording_method)
+        self.set_automatic_save(automatic_saving)
+
+    def set_recording_method(self, recording_method: str):
+        """
+        Sets the recording method to automatic or manual.
+        Authomatic method will pause the program execution and record voice input until the user is silent.
+        Manual method allows you to begin the recording and stop it at any moment with stop_recording().
+        Parameters:
+            recording_method: str - ether "auto" or "manual".
+        """
+        if recording_method == "manual" or recording_method == "auto":
+            self._recording_method = recording_method
 
     @staticmethod
     def show_recording_devices():
@@ -62,10 +84,9 @@ class AudioService:
 
         print("\nRecording...")
         silent: int = 0
-        while self._is_recording or silent > 60:
+        while self._is_recording and silent < 60:
             output = recorder.read()
-
-            if len(list(filter(lambda a: a > 100 or a < -100, output))) < 100:
+            if self._recording_method == "auto" and len(list(filter(lambda a: a > 100 or a < -100, output))) < 100:
                 silent += 1
             else:
                 silent = 0
@@ -156,7 +177,9 @@ class AudioService:
         recording_thread = threading.Thread(target=self._record_threading, daemon=True)
         recording_thread.start()
 
-        if time != 0:
+        if self._recording_method == "auto":
+            recording_thread.join()
+        elif time != 0:
             sleep(time)
             print("Recording paused")
             self.pause_record()
@@ -176,17 +199,11 @@ class AudioService:
 
 
 if __name__ == "__main__":
-    audio_serv = AudioService()
+    audio_serv = AudioService(recording_method="auto")
 
-    # Set the recording device
-    audio_serv.set_recording_device(3)
+    audio_serv.set_recording_device(0)
 
-    # Record an audio line and save it
-    audio_serv.record(4)
-    sleep(5)
+    audio_serv.record()
+    audio_serv.save_recording()
 
-    # Continue recording after pause
-    audio_serv.record(5)
-
-    # Play the audio file
     audio_serv.play()
