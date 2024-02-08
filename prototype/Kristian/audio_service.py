@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 from pvrecorder import PvRecorder
 from time import sleep
 import simpleaudio as sa
