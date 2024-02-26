@@ -1,0 +1,125 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - hey
+    - hello
+    - hi
+    - hello there
+    - good morning
+    - good evening
+    - hey there
+    - let's go
+    - hey dude
+    - goodmorning
+    - goodevening
+    - good afternoon
+
+- intent: stop
+  examples: |
+    - cu
+    - good by
+    - cee you later
+    - good night
+    - bye
+    - goodbye
+    - have a nice day
+    - see you around
+    - bye bye
+    - see you later
+    - stop
+    - interrupt
+
+- intent: pause
+  examples: |
+    - pause
+    - wait
+    - wait a minute
+    - hold on 
+    - hang on a second
+    - can we pause
+    - i need a break
+    - let's take a breather
+    - can you stop for a moment?
+    - hold up
+    - pause this for now
+
+
+- intent: request
+  examples: |
+    - what time is it?
+    - can you help me with something?
+    - how do I get started?
+    - what's the weather like today?
+    - do you know where the nearest coffee shop is?
+    - where can I find more information?
+    - why is the sky blue?
+    - how far is the moon?
+    - what's the capital of France?
+    - could you explain that again?
+    - what's your favorite color?
+    - how old are you?
+    - how can I contact support?
+    - what's the meaning of life?
+    - is there a restaurant nearby?
+    - can you tell me a joke?
+    - who won the World Series last year?
+    - how does photosynthesis work?
+    - when was the Eiffel Tower built?
+    - where is the nearest gas station?
+    - Can you help me?
+    - I need assistance.
+    - Could you assist me please?
+    - Help!
+    - I'm having trouble, can you assist?
+    - I need some help here.
+    - Can you provide some help?
+    - Assistance required!
+    - Help me with this.
+    - Could you please help me out?
+    - I require some assistance.
+    - Can you lend me a hand?
+    - Please assist.
+    - Can you help me with this problem?
+    - I'm stuck, can you help me move forward?
+    - Need help figuring this out.
+    - Can someone help me?
+    - Help needed!
+    - Can you guide me through this?
+    - yes
+    - no
+    - noway
+    - never
+    - thank you 
+    - of course
+    - tell me a stroy
+    - what is the difference between
+    - what is going on
+
+- intent: repeat
+  examples: |
+    - can you repeat that?
+    - what was that again?
+    - i didn't catch that, can you say it again?
+    - could you repeat that, please?
+    - say that one more time
+    - please repeat
+    - i need you to repeat what you just said
+    - can you say it again?
+    - i missed that, can you repeat?
+    - what did you say?
+    - repeat
+
+- intent: resume
+  examples: |
+    - Continue
+    - Resume
+    - Keep going
+    - Continue from where we left off
+    - Pick up where we left off
+    - Let's continue
+    - Go on
+    - Carry on
+    - Continue the conversation
+    - Keep talking

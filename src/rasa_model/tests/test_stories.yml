@@ -1,0 +1,14 @@
+#### This file contains tests to evaluate that your bot behaves as expected.
+#### If you want to learn more, please see the docs: https://rasa.com/docs/rasa/testing-your-assistant
+stories:
+- story: Asking a question
+  steps:
+  - user: |
+      good morning
+    intent: greet
+  - action: action_greet
+  - user: |
+      How is the weather today?
+    intent: request
+  - action: action_request
+  

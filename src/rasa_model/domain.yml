@@ -1,0 +1,39 @@
+version: "3.1"
+
+intents:
+  - greet
+  - pause
+  - stop
+  - repeat
+  - request
+  - resume
+
+actions:
+  - action_request
+  - action_repeat_message
+  - action_greet
+  - action_stop_conversation
+  - action_pause_conversation
+  - action_resume
+
+# responses:
+#   action_request:
+#   - text: "this is a question"
+
+#   action_repeat_message:
+#   - text: "repeating"
+#     #image: "https://i.imgur.com/nGF1K8f.jpg"
+
+#   action_greet:
+#   - text: "HIIII"
+
+#   action_stop_conversation:
+#   - text: "Stopping as you like"
+
+#   action_pause_conversation:
+#   - text: "Pause"
+
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
