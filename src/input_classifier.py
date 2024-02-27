@@ -36,7 +36,7 @@ class InputClassifier:
         else:
             raise FileNotFoundError(f"This path does not exist: {self._model_dir_path}")
 
-    async def classify(self, user_input: str) -> str | None:
+    async def classify(self, user_input: str):
         """
         classifies the user input and returns the intent name 
 
