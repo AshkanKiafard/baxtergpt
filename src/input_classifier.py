@@ -4,7 +4,8 @@ from rasa.model import get_latest_model
 
 class InputClassifier:
     """
-    classifies the user input by reading a trained rasa model and choosing an intent
+    classifies the user input by reading a trained rasa model and choosing an intent. the 
+    model uses Natural Language Processing and supervised learning to classify the intents.
 
     Example:    
         import asyncio

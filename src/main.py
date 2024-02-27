@@ -15,11 +15,12 @@ async def main():
     context = None
     previous_answer = None
 
+    # initializing the audio service
+    audio_serv = AudioService(recording_method="auto")
+    audio_serv.set_output_path(input_file_path)
+    audio_serv.set_recording_device(1)
+
     while True:
-        # record request with audio_service
-        audio_serv = AudioService(recording_method="auto")
-        audio_serv.set_output_path(input_file_path)
-        audio_serv.set_recording_device(1)
         audio_serv.record()
         audio_serv.save_recording()
 
@@ -37,21 +38,23 @@ async def main():
         if command == "stop":
             # todo play good bye gestures
             audio_serv.stop_recording()
+            audio_serv.stop_playing()
             answer = "Okay, i will end the conversation. If you have any further assistance in the future, feel free to return. Have a great day!"
             emotion = "sad"
             print("Baxter: ", answer)
-            bmouth.save_text_to_speech(answer, output_file_path)
-            audio_serv.play(output_file_path + ".wav")
+            #bmouth.save_text_to_speech(answer, output_file_path)
+            #audio_serv.play(output_file_path + ".wav")
             break
-        elif command == "greet":
-            # play greeting gestures
-            answer = "hello, my name is baxter. How can i help you?"
-            emotion = "habby"
             
         elif command == "pause":
-            # todo interrupt the output
+            # todo interrupt each process
             answer = "Okay, i am waiting. Let me know if you want to continue the conversation."
             emotion = "habby"
+            audio_serv.stop_playing()
+            
+            #bmouth.save_text_to_speech(answer, output_file_path)
+            #audio_serv.play(output_file_path + ".wav")
+
             # stay in this loop as long as the command is not resuming or greeting
             while True:
                 audio_serv.record()
@@ -68,9 +71,9 @@ async def main():
                 answer = "Okay repeating. " + previous_answer
             emotion = "confused"
             
-        elif command == "request" or command == "resume":
-            # give the text to bbrain and get a response wit emotion
+        elif command == "request" or  command == "greet" or command == "resume":
             answer, emotion, context = bbrain.get_respond(req_text, context)
+
        
         print("[Baxter emotion]: ", emotion)
         print("Baxter: ", answer)
@@ -78,11 +81,11 @@ async def main():
         previous_answer = answer
 
         # generate audio file from response with bmouth
-        bmouth.save_text_to_speech(answer, output_file_path)
+        #bmouth.save_text_to_speech(answer, output_file_path)
 
         # play audio file with audio_service
-        print("Baxter is speaking ...")
-        audio_serv.play(output_file_path + ".wav")
+        #print("Baxter is speaking ...")
+        #audio_serv.play(output_file_path + ".wav")
 
 if __name__ == "__main__":
     asyncio.run(main())

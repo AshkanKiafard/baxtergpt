@@ -29,8 +29,9 @@ class AudioService:
 
         set_automatic_save() - sets whether the audio should be automatically saved after recording is finished.
         save_recording() - saves previously recorded audio into a new .wav audio file.
-
+        
         play(path: str) - Plays an audio file in the .wav format from the given path.
+        stop_playing() - Used to interupt the playing
     """
     _CHANNELS: int = 2
     _FRAME_LENGTH: int = 512
@@ -41,6 +42,7 @@ class AudioService:
     _is_recording: bool = True
     _automatic_save: bool = True
     _recording_method: str
+    _is_playing: bool = False
 
     def __init__(self, recording_method: str = "manual", automatic_saving: bool = True):
         self.set_recording_method(recording_method)
@@ -131,15 +133,21 @@ class AudioService:
     def _is_in_range(var: int) -> bool:
         return var > 100 or var < -100
 
-    @staticmethod
-    def _play_threading(path):
+    def _play_threading(self, path):
         """
         Method used in play thread.
+
+        :param path: path to the wav file to play 
         """
         print("Playing " + path)
         wav = sa.WaveObject.from_wave_file(path)
         player = wav.play()
-        player.wait_done()
+        
+        # Wait for audio playback to finish or until is_playing set to False 
+        while player.is_playing() and self._is_playing:
+            pass
+        
+        player.stop()
 
     def set_output_path(self, path: str):
         """
@@ -228,17 +236,13 @@ class AudioService:
             path: str (default: _path) - path to the audio file.
         """
         sleep(0.2)
+        self._is_playing = True
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
-        play_thread.join()
+        #play_thread.join()  # do not wait for the thread 
 
-
-if __name__ == "__main__":
-    audio_serv = AudioService(recording_method="auto")
-
-    audio_serv.set_recording_device(1)
-
-    audio_serv.record()
-    audio_serv.save_recording()
-
-    audio_serv.play()
+    def stop_playing(self):
+        """
+        Used to interrupt the playing
+        """
+        self._is_playing = False
