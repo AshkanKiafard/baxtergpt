@@ -21,10 +21,10 @@ rules:
   - intent: repeat
   - action: action_repeat_message
 
-- rule: request to baxter 
+- rule: out_of_scope to baxter 
   steps:
-  - intent: request
-  - action: action_request
+  - intent: out_of_scope
+  - action: action_out_of_scope
 
 - rule: pausing 
   steps:

@@ -11,13 +11,13 @@ from rasa_sdk.executor import CollectingDispatcher
 
 class ActionRequest(Action):
     def name(self) -> Text:
-        return "action_request"
+        return "action_out_of_scope"
 
     def run(self, dispatcher: CollectingDispatcher,
             tracker: Tracker,
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
-        dispatcher.utter_message("Sure, let me find the answer for you.")
+        dispatcher.utter_message("out_of_scope")
         # Add logic to generate a response to the user's question
         return []
 

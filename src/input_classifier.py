@@ -41,7 +41,7 @@ class InputClassifier:
         classifies the user input and returns the intent name 
 
         :param user_input: user input to the model
-        :returns: string intent name [stop, request, repeat, greet, pause, resume]
+        :returns: string intent name (command like stop, repeat, pause)
         """
         if self._agent.is_ready:
             response = await self._agent.parse_message(user_input)

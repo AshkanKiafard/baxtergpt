@@ -5,11 +5,11 @@ intents:
   - pause
   - stop
   - repeat
-  - request
+  - out_of_scope
   - resume
 
 actions:
-  - action_request
+  - action_out_of_scope
   - action_repeat_message
   - action_greet
   - action_stop_conversation

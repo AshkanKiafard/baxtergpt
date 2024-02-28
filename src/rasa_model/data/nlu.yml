@@ -19,7 +19,7 @@ nlu:
 - intent: stop
   examples: |
     - cu
-    - good by
+    - good bye
     - cee you later
     - good night
     - bye
@@ -29,7 +29,7 @@ nlu:
     - bye bye
     - see you later
     - stop
-    - interrupt
+    - end the conversation
 
 - intent: pause
   examples: |
@@ -46,7 +46,7 @@ nlu:
     - pause this for now
 
 
-- intent: request
+- intent: out_of_scope
   examples: |
     - what time is it?
     - can you help me with something?
@@ -96,14 +96,20 @@ nlu:
     - tell me a stroy
     - what is the difference between
     - what is going on
+    - is this a cat
+    - do you think that the earth is flat?
+    - play a song
+    - nice
+    - great
+    - wow
+    - i am good
+    - i am doing good
 
 - intent: repeat
   examples: |
     - can you repeat that?
     - what was that again?
-    - i didn't catch that, can you say it again?
     - could you repeat that, please?
-    - say that one more time
     - please repeat
     - i need you to repeat what you just said
     - can you say it again?
@@ -123,3 +129,4 @@ nlu:
     - Carry on
     - Continue the conversation
     - Keep talking
+    - i am back

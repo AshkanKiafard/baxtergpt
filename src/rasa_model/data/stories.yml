@@ -3,8 +3,8 @@ version: "3.1"
 stories:
 - story: Request to baxter
   steps:
-  - intent: request
-  - action: action_request
+  - intent: out_of_scope
+  - action: action_out_of_scope
 
 - story: Repeat the last message
   steps:
