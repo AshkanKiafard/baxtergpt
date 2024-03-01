@@ -1,0 +1,22 @@
+# Protocol from 01.03.2024
+
+**Participants**: Zhixin, Omar, Kristian, Ashkan,
+
+**Protocol writer**: Kristian
+
+## Progress so far
+We have created the documentation website.
+We have further implemented the dialogue logic with some special commands using Rasa-Model.
+We have discussed the possible presentation date, though the exact date is not set (either 11'th or 18'th of April).
+
+## Next steps
+In the following weeks we are planning:
+- Set Baxter environtment for the project, create Baxter config (Ashkan, Omar in Labor);
+- Figure out, how "Baxter Move-it" works (Ashkan, Omar in Labor);
+- Connect to Baxter Screen (Kristian in Labor);
+- Continue to fetch the dialogue logic (Omar);
+- Speed up the converstation (Omar).
+
+## Next meeting
+
+15.03. 1pm online via Zoom.
