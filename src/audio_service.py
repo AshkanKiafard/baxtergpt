@@ -4,7 +4,7 @@ from pvrecorder import PvRecorder
 from time import sleep
 import simpleaudio as sa
 import wave, struct, threading
-
+from pygame import mixer 
 
 class AudioService:
     """
@@ -47,6 +47,7 @@ class AudioService:
     def __init__(self, recording_method: str = "manual", automatic_saving: bool = True):
         self.set_recording_method(recording_method)
         self.set_automatic_save(automatic_saving)
+        
 
     def set_recording_method(self, recording_method: str):
         """
@@ -139,15 +140,20 @@ class AudioService:
 
         :param path: path to the wav file to play 
         """
-        print("Playing " + path)
-        wav = sa.WaveObject.from_wave_file(path)
-        player = wav.play()
+        #print("Playing " + path)
+        self._is_playing = True
+
+        mixer.init()
+        mixer.music.load(path)
+        mixer.music.play()
         
         # Wait for audio playback to finish or until is_playing set to False 
-        while player.is_playing() and self._is_playing:
-            pass
+        while mixer.music.get_busy() and self._is_playing:
+            sleep(0.1)
         
-        player.stop()
+        mixer.music.stop()
+        mixer.music.unload()
+        mixer.stop()
 
     def set_output_path(self, path: str):
         """
@@ -235,11 +241,11 @@ class AudioService:
         Parameters:
             path: str (default: _path) - path to the audio file.
         """
-        sleep(0.2)
-        self._is_playing = True
+        self._is_playing = False
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
-        #play_thread.join()  # do not wait for the thread 
+        play_thread.join()  # do not wait for the thread 
+        
 
     def stop_playing(self):
         """

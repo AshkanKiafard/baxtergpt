@@ -2,14 +2,15 @@
 
 import baxter_brain as bbrain
 import baxter_ear as bear
-import baxter_mouth as bmouth
 from audio_service import AudioService
 from input_classifier import InputClassifier
 import asyncio
+from responsive_voice import ResponsiveVoice
+
 
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
-    output_file_path = '../resources/output/baxter_audio'
+    output_file_path = '../resources/output/baxter_audio.mp3'
 
     classifier = InputClassifier()
     context = None
@@ -21,6 +22,7 @@ async def main():
     audio_serv.set_output_path(input_file_path)
     audio_serv.set_recording_device(0)
 
+    engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.45)
     
 
     while True:
@@ -51,8 +53,9 @@ async def main():
             answer, emotion, context = bbrain.get_respond("stop the conversation" , context)
             print("[Baxter emotion]: ", emotion)
             print("Baxter: ", answer)
-            #bmouth.save_text_to_speech(answer, output_file_path)
-            #audio_serv.play(output_file_path + ".wav")
+            
+            engine.get_mp3(answer, mp3_file=output_file_path)
+            audio_serv.play(output_file_path)
             break
             
         elif command == "pause":
@@ -61,8 +64,8 @@ async def main():
             emotion = "habby"
             audio_serv.stop_playing()
             
-            #bmouth.save_text_to_speech(answer, output_file_path)
-            #audio_serv.play(output_file_path + ".wav")
+            engine.get_mp3(answer, mp3_file=output_file_path)
+            audio_serv.play(output_file_path)
             
         elif command == "repeat":
             if not previous_answer:
@@ -81,12 +84,9 @@ async def main():
         previous_answer = answer
         previous_command = command
 
-        # generate audio file from response with bmouth
-        #bmouth.save_text_to_speech(answer, output_file_path)
 
-        # play audio file with audio_service
-        #print("Baxter is speaking ...")
-        #audio_serv.play(output_file_path + ".wav")
+        engine.get_mp3(answer, mp3_file=output_file_path)
+        audio_serv.play(output_file_path)
 
 if __name__ == "__main__":
     asyncio.run(main())

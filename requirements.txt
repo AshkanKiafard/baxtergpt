@@ -8,3 +8,4 @@ ollama==0.1.6
 openai-whisper==20231117
 gTTS==2.5.1
 pydub==0.25.1
+pygame==2.5.2
