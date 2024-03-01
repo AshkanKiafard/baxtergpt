@@ -20,7 +20,7 @@ async def main():
     # initializing the audio service
     audio_serv = AudioService(recording_method="auto")
     audio_serv.set_output_path(input_file_path)
-    audio_serv.set_recording_device(0)
+    audio_serv.set_recording_device(3)
 
     engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.45)
     
@@ -50,8 +50,8 @@ async def main():
             # todo play good bye gestures
             audio_serv.stop_recording()
             audio_serv.stop_playing()
-            answer, emotion, context = bbrain.get_respond("stop the conversation" , context)
-            print("[Baxter emotion]: ", emotion)
+            answer = "Goodbye!"
+            print("[Baxter emotion]: ", "sad")
             print("Baxter: ", answer)
             
             engine.get_mp3(answer, mp3_file=output_file_path)

@@ -244,7 +244,7 @@ class AudioService:
         self._is_playing = False
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
-        play_thread.join()  # do not wait for the thread 
+        play_thread.join()  # do not wait for the thread
         
 
     def stop_playing(self):
