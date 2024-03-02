@@ -1,33 +1,5 @@
 version: "3.1"
 
 rules:
-- rule: Respond to greetings
-  steps:
-  - intent: greet
-  - action: action_greet
 
-- rule: stop the dialoug
-  steps:
-  - intent: stop
-  - action: action_stop_conversation
-
-- rule: continue
-  steps:
-  - intent: resume
-  - action: action_resume
-
-- rule: repeat the question
-  steps:
-  - intent: repeat
-  - action: action_repeat_message
-
-- rule: out_of_scope to baxter 
-  steps:
-  - intent: out_of_scope
-  - action: action_out_of_scope
-
-- rule: pausing 
-  steps:
-  - intent: pause
-  - action: action_pause_conversation
 

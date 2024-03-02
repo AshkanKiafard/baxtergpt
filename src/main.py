@@ -10,7 +10,6 @@ from responsive_voice import ResponsiveVoice
 
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
-    output_file_path = '../resources/output/baxter_audio.mp3'
 
     classifier = InputClassifier()
     context = None
@@ -20,73 +19,68 @@ async def main():
     # initializing the audio service
     audio_serv = AudioService(recording_method="auto")
     audio_serv.set_output_path(input_file_path)
-    audio_serv.set_recording_device(3)
+    audio_serv.set_recording_device(0)
 
-    engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.45)
-    
+    # initializing the text-to-speech engine
+    engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.5)
 
     while True:
         audio_serv.record()
         audio_serv.save_recording()
 
         # convert audio to text with bear
-        req_text = bear.audio_to_text(input_file_path)
+        user_input = bear.audio_to_text(input_file_path)
 
-        if not req_text:
+        if not user_input:
             answer = "Sorry, i did not understand that, can you please repeat!"
             emotion = "confused"
+
+            print(f"Baxter [{emotion}]: {answer}")
+
+            engine.say(answer)
+            continue
         
-        print("Human:", req_text)
+        print("Human:", user_input)
 
-        command = await classifier.classify(req_text)
+        command = await classifier.classify(user_input)
 
-        if previous_command == "pause":
-            answer, emotion, context = bbrain.get_respond("i am back, " + req_text, context)
-
-        elif not previous_command:
-            answer, emotion, context = bbrain.get_respond("say hello message, " + req_text, context)
+        if not previous_command:
+            answer, emotion, context = bbrain.get_respond("say greeting message, " + user_input, context)
 
         elif command == "stop":
             # todo play good bye gestures
             audio_serv.stop_recording()
-            audio_serv.stop_playing()
-            answer = "Goodbye!"
-            print("[Baxter emotion]: ", "sad")
-            print("Baxter: ", answer)
+
+            answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
+            emotion = "sad"
+
+            print(f"Baxter [{emotion}]: {answer}")
             
-            engine.get_mp3(answer, mp3_file=output_file_path)
-            audio_serv.play(output_file_path)
+            engine.say(answer)
             break
             
-        elif command == "pause":
-            # todo interrupt each process
-            answer = "Okay, i am waiting. Let me know if you want to continue the conversation."
-            emotion = "habby"
-            audio_serv.stop_playing()
-            
-            engine.get_mp3(answer, mp3_file=output_file_path)
-            audio_serv.play(output_file_path)
             
         elif command == "repeat":
-            if not previous_answer:
-                answer = "We just started our conversation. What should i repeat!"
-            else:
-                answer = "Okay repeating. " + previous_answer
+            answer = previous_answer
             emotion = "confused"
+
+            print(f"Baxter [{emotion}]: Okay, repeating! {answer}")
             
-        else: # command == "out_of_scope" or  command == "greet" or command == "resume":
-            answer, emotion, context = bbrain.get_respond(req_text, context)
+            engine.say("Okay, repeating! " + answer)
+            continue
+
+
+        else: # command == "out_of_scope"
+            answer, emotion, context = bbrain.get_respond(user_input, context)
 
        
-        print("[Baxter emotion]: ", emotion)
-        print("Baxter: ", answer)
+        print(f"Baxter [{emotion}]: {answer}")
             
         previous_answer = answer
         previous_command = command
 
 
-        engine.get_mp3(answer, mp3_file=output_file_path)
-        audio_serv.play(output_file_path)
+        engine.say(answer)
 
 if __name__ == "__main__":
     asyncio.run(main())

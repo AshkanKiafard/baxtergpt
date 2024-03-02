@@ -39,15 +39,15 @@ class AudioService:
     _device_index: int = 0
     _path: str = "output.wav"
     _frames: list = []
-    _is_recording: bool = True
+    _is_recording = threading.Event()
     _automatic_save: bool = True
     _recording_method: str
-    _is_playing: bool = False
 
     def __init__(self, recording_method: str = "manual", automatic_saving: bool = True):
         self.set_recording_method(recording_method)
         self.set_automatic_save(automatic_saving)
-        
+        self._is_recording.set()
+       
 
     def set_recording_method(self, recording_method: str):
         """
@@ -109,7 +109,7 @@ class AudioService:
 
         print("\r◉ Recording", end="")
         silent: int = 0
-        while self._is_recording and silent < 60:
+        while self._is_recording.is_set() and silent < 60:
             output = recorder.read()
             if self._recording_method == "auto" and len(list(filter(self._is_in_range, output))) < 100:
                 silent += 1
@@ -140,20 +140,16 @@ class AudioService:
 
         :param path: path to the wav file to play 
         """
-        #print("Playing " + path)
-        self._is_playing = True
 
         mixer.init()
         mixer.music.load(path)
         mixer.music.play()
         
-        # Wait for audio playback to finish or until is_playing set to False 
-        while mixer.music.get_busy() and self._is_playing:
-            sleep(0.1)
+        # Wait for audio playback to finish or until is_playing flag is clear
+        while mixer.music.get_busy():
+            sleep(0.2)
         
-        mixer.music.stop()
-        mixer.music.unload()
-        mixer.stop()
+        mixer.quit()
 
     def set_output_path(self, path: str):
         """
@@ -200,7 +196,7 @@ class AudioService:
         Pauses the recording.
         To continue recording, use the record() method.
         """
-        self._is_recording = False
+        self._is_recording.clear()
 
     def stop_recording(self):
         """
@@ -208,7 +204,7 @@ class AudioService:
         Calls the save_recording() method to save recorded audio into a file if automatic save is enabled.
         Call the set_automatic_save() method to change the automated saving setting.
         """
-        self._is_recording = False
+        self._is_recording.clear()
         if self._automatic_save: self.save_recording()
         self._frames = []
 
@@ -221,7 +217,7 @@ class AudioService:
         Parameters:
             time: int (default: 0) - sets the recording time in seconds.
         """
-        self._is_recording = True
+        self._is_recording.set()
 
         recording_thread = threading.Thread(target=self._record_threading, daemon=True)
         recording_thread.start()
@@ -241,14 +237,7 @@ class AudioService:
         Parameters:
             path: str (default: _path) - path to the audio file.
         """
-        self._is_playing = False
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
-        play_thread.join()  # do not wait for the thread
+        play_thread.join() 
         
-
-    def stop_playing(self):
-        """
-        Used to interrupt the playing
-        """
-        self._is_playing = False

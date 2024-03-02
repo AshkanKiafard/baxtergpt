@@ -35,17 +35,6 @@ class ActionRepeatMessage(Action):
         
         return []
 
-class ActionGreet(Action):
-    def name(self) -> Text:
-        return "action_greet"
-
-    def run(self, dispatcher: CollectingDispatcher,
-            tracker: Tracker,
-            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
-
-        dispatcher.utter_message("greet")
-        return []
-
 class ActionStopConversation(Action):
     def name(self) -> Text:
         return "action_stop_conversation"
@@ -55,26 +44,4 @@ class ActionStopConversation(Action):
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
 
         dispatcher.utter_message("stop")
-        return []
-
-class ActionPauseConversation(Action):
-    def name(self) -> Text:
-        return "action_pause_conversation"
-
-    def run(self, dispatcher: CollectingDispatcher,
-            tracker: Tracker,
-            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
-
-        dispatcher.utter_message("pause")
-        return []
-    
-class ResumeConversation(Action):
-    def name(self) -> Text:
-        return "action_resume"
-
-    def run(self, dispatcher: CollectingDispatcher,
-            tracker: Tracker,
-            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
-
-        dispatcher.utter_message("Resume")
         return []

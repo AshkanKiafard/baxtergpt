@@ -1,32 +1,3 @@
 version: "3.1"
 
 stories:
-- story: Request to baxter
-  steps:
-  - intent: out_of_scope
-  - action: action_out_of_scope
-
-- story: Repeat the last message
-  steps:
-  - intent: repeat
-  - action: action_repeat_message
-
-- story: Greet the bot
-  steps:
-  - intent: greet
-  - action: action_greet
-
-- story: Stop the conversation
-  steps:
-  - intent: stop
-  - action: action_stop_conversation
-
-- story: Pause the conversation
-  steps:
-  - intent: pause
-  - action: action_pause_conversation
-
-- story: continue
-  steps:
-  - intent: resume
-  - action: action_resume

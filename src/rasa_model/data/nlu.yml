@@ -1,21 +1,6 @@
 version: "3.1"
 
 nlu:
-- intent: greet
-  examples: |
-    - hey
-    - hello
-    - hi
-    - hello there
-    - good morning
-    - good evening
-    - hey there
-    - let's go
-    - hey dude
-    - goodmorning
-    - goodevening
-    - good afternoon
-
 - intent: stop
   examples: |
     - cu
@@ -30,21 +15,6 @@ nlu:
     - see you later
     - stop
     - end the conversation
-
-- intent: pause
-  examples: |
-    - pause
-    - wait
-    - wait a minute
-    - hold on 
-    - hang on a second
-    - can we pause
-    - i need a break
-    - let's take a breather
-    - can you stop for a moment?
-    - hold up
-    - pause this for now
-
 
 - intent: out_of_scope
   examples: |
@@ -116,17 +86,3 @@ nlu:
     - i missed that, can you repeat?
     - what did you say?
     - repeat
-
-- intent: resume
-  examples: |
-    - Continue
-    - Resume
-    - Keep going
-    - Continue from where we left off
-    - Pick up where we left off
-    - Let's continue
-    - Go on
-    - Carry on
-    - Continue the conversation
-    - Keep talking
-    - i am back

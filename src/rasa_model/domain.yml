@@ -1,20 +1,14 @@
 version: "3.1"
 
 intents:
-  - greet
-  - pause
   - stop
   - repeat
   - out_of_scope
-  - resume
 
 actions:
   - action_out_of_scope
   - action_repeat_message
-  - action_greet
   - action_stop_conversation
-  - action_pause_conversation
-  - action_resume
 
 # responses:
 #   action_request:
