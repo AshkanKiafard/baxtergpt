@@ -2,13 +2,15 @@
 
 import baxter_brain as bbrain
 import baxter_ear as bear
+import baxter_mouth as bmouth
 from audio_service import AudioService
 from input_classifier import InputClassifier
 import asyncio
-from responsive_voice import ResponsiveVoice
+# from responsive_voice import ResponsiveVoice
 
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
+    output_file_path = '../resources/output/baxter_audio'
 
     classifier = InputClassifier()
     context = None
@@ -18,11 +20,12 @@ async def main():
     # initializing the audio service
     audio_serv = AudioService(recording_method="auto")
     audio_serv.set_output_path(input_file_path)
-    audio_serv.set_recording_device(0)
+    audio_serv.set_recording_device(1)
 
     # initializing the text-to-speech engine
-    engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.5)
+    # engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.5)
 
+    should_end = False
     while True:
         audio_serv.record()
         audio_serv.save_recording()
@@ -30,56 +33,49 @@ async def main():
         # convert audio to text with bear
         user_input = bear.audio_to_text(input_file_path)
 
+        # Ashkans comment: Does this if do anything? Cause other if's change answer and emotion again
         if not user_input:
-            answer = "Sorry, i did not understand that, can you please repeat!"
+            answer = "Sorry, I did not understand that, can you please repeat?"
             emotion = "confused"
-
-            print(f"Baxter [{emotion}]: {answer}")
-
-            engine.say(answer)
-            continue
 
         print("Human:", user_input)
 
         command = await classifier.classify(user_input)
 
         if not previous_command:
-            answer, emotion, context = bbrain.get_respond("say greeting message, " + user_input, context)
+            answer, emotion, context = bbrain.get_respond("Say greeting message. " + user_input, context)
 
         elif command == "stop":
-            # todo play good bye gestures
             audio_serv.stop_recording()
 
             answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
             emotion = "sad"
 
-            print(f"Baxter [{emotion}]: {answer}")
-
-            engine.say(answer)
-            break
-
+            should_end = True
 
         elif command == "repeat":
-            answer = previous_answer
+            answer = "Okay, repeating! " + previous_answer
             emotion = "confused"
 
-            print(f"Baxter [{emotion}]: Okay, repeating! {answer}")
-
-            engine.say("Okay, repeating! " + answer)
-            continue
-
-
-        else: # command == "out_of_scope"
+        # command == "out_of_scope"
+        else:
             answer, emotion, context = bbrain.get_respond(user_input, context)
 
+        # generate audio file from response with bmouth
+        bmouth.save_text_to_speech(answer, output_file_path)
 
         print(f"Baxter [{emotion}]: {answer}")
 
-        previous_answer = answer
+        # play audio file with audio_service
+        audio_serv.play(output_file_path + ".wav")
+
+        # engine.say(answer)
+
+        previous_answer = answer.replace("Okay, repeating! ", "").strip()
         previous_command = command
 
-
-        engine.say(answer)
+        if should_end:
+            break
 
 if __name__ == "__main__":
     asyncio.run(main())
