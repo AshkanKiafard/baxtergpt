@@ -5,6 +5,7 @@ simpleaudio==1.0.4
 pvrecorderdemo==1.2.2
 ollama==0.1.6
 openai-whisper==20231117
+gTTS==2.5.1
 pygame==2.5.2
 ResponsiveVoice==0.5.3
 playsound==1.3.0
