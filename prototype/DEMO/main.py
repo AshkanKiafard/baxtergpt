@@ -4,37 +4,47 @@ import baxter_brain as bbrain
 import baxter_ear as bear
 import baxter_mouth as bmouth
 from audio_service import AudioService
+import socket
+from time import sleep
+HOST = "141.51.131.144"  # The server's hostname or IP address
+PORT = 65432  # The port used by the server
 
 def main():
     input_file_path = 'input/prompt_audio.wav'
     output_file_path = 'output/baxter_audio'
 
     context = None
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.connect((HOST, PORT))
+        while True:
+            # record request with audio_service
+            audio_serv = AudioService(recording_method="auto")
+            audio_serv.set_output_path(input_file_path)
+            audio_serv.set_recording_device(1)
+            audio_serv.record()
+            audio_serv.save_recording()
 
-    while True:
-        # record request with audio_service
-        audio_serv = AudioService(recording_method="auto")
-        audio_serv.set_output_path(input_file_path)
-        audio_serv.set_recording_device(1)
-        audio_serv.record()
-        audio_serv.save_recording()
+            # convert audio to text with bear
+            req_text = bear.audio_to_text(input_file_path)
+            if req_text != "":
+                print("Human:", req_text)
 
-        # convert audio to text with bear
-        req_text = bear.audio_to_text(input_file_path)
-        if req_text != "":
-            print("Human:", req_text)
+                # give the text to bbrain and get a response wit emotion
+                answer, emotion, context = bbrain.get_respond(req_text, context)
 
-            # give the text to bbrain and get a response wit emotion
-            answer, emotion, context = bbrain.get_respond(req_text, context)
-            print("[Baxter emotion]: ", emotion)
-            print("Baxter: ", answer)
+                s.sendall(bytes(emotion, 'utf-8'))
 
-            # generate audio file from response with bmouth
-            bmouth.save_text_to_speech(answer, output_file_path)
+                print("[Baxter emotion]: ", emotion)
+                print("Baxter: ", answer)
 
-            # play audio file with audio_service
-            print("Baxter is speaking ...")
-            audio_serv.play(output_file_path + ".wav")
+                # generate audio file from response with bmouth
+                bmouth.save_text_to_speech(answer, output_file_path)
+
+                # play audio file with audio_service
+                print("Baxter is speaking ...")
+                audio_serv.play(output_file_path + ".wav")
+
+
 
 if __name__ == "__main__":
     main()

@@ -7,7 +7,6 @@ from input_classifier import InputClassifier
 import asyncio
 from responsive_voice import ResponsiveVoice
 
-
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
 
@@ -39,7 +38,7 @@ async def main():
 
             engine.say(answer)
             continue
-        
+
         print("Human:", user_input)
 
         command = await classifier.classify(user_input)
@@ -55,17 +54,17 @@ async def main():
             emotion = "sad"
 
             print(f"Baxter [{emotion}]: {answer}")
-            
+
             engine.say(answer)
             break
-            
-            
+
+
         elif command == "repeat":
             answer = previous_answer
             emotion = "confused"
 
             print(f"Baxter [{emotion}]: Okay, repeating! {answer}")
-            
+
             engine.say("Okay, repeating! " + answer)
             continue
 
@@ -73,9 +72,9 @@ async def main():
         else: # command == "out_of_scope"
             answer, emotion, context = bbrain.get_respond(user_input, context)
 
-       
+
         print(f"Baxter [{emotion}]: {answer}")
-            
+
         previous_answer = answer
         previous_command = command
 
