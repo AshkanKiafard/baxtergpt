@@ -5,8 +5,9 @@ from pyautogui import press, hotkey, typewrite
 import socket
 # import tuck_arms
 
-HOST = "141.51.131.141"  # Standard loopback interface address (localhost)
+HOST = "141.51.131.144"  # Standard loopback interface address (localhost)
 PORT = 65432  # Port to listen on (non-privileged ports are > 1023)
+PATH = "/home/ies/ros_ws/src/baxter_examples/scripts"
 
 def server():
 	with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -14,47 +15,64 @@ def server():
 		s.listen()
 		conn, addr = s.accept()
 		with conn:
-			#print(f"Connected by {addr}")
+			create_face_terminal()
 			while True:
 				data = conn.recv(1024)
 				data_string = str(data).lower().strip()
 				print(data_string)
-				if "greeting" in data_string:
-					move_arms("test_hi.csv")
-				if "happy" in data_string:
-					move_arms("test_happy.csv")
+				id = os.getpid()
+				if id == 0:
+					move_arms(f"test_{data_string}.svg")
+					if not data:
+						move_tuck("-t")
+						break
 				else:
-					move_arms("test_sad.csv")
-				if not data:
-					tuck_command("-t")
-					break
-
-def launch():
-	hotkey("ctrl", "shift", "t")
-	typewrite("baxter")
-	press("enter")
-
-def tuck_command(command):
-	typewrite("rosrun baxter_tools tuck_arms.py " + command)
-	press("enter")
+					move_face(f"face_{data_string}.jpg")
+					if not data:
+						break
+def move_face(path):
+	try:
+		typewrite("rosrun baxter_examples xdisplay_image.py -f " + path)
+		press("enter")
+	except e:
+		pass
 
 def move_arms(path):
-	typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + path)
-	press("enter")
+	try:
+		typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + path)
+		press("enter")
+	except e:
+		pass
 
-def move_arms2(path):
+def move_arms_nonstop(path):
 	typewrite("rosrun baxter_examples joint_position_file_playback2.py -f " + path)
 	press("enter")
 
-def move_to_path(path):
+def move_tuck(command):
+	typewrite("rosrun baxter_tools tuck_arms.py " + command)
+	press("enter")
+
+def allocate_path(path):
 	path_list = path.split("/")
 	for p in path_list:
 		typewrite("cd " + p)
 		press("enter")
 
+def launch():
+	hotkey("ctrl", "shift", "t")
+	typewrite("baxter")
+	press("enter")
+	allocate_path(PATH)
+
+def create_face_terminal():
+	os.fork()
+	id = os.getpid()
+	if id > 0:
+		launch()
+
+
 if __name__ == "__main__":
 	launch()
-	tuck_command("-u")
-	move_to_path("/home/ies/ros_ws/src/baxter_examples/scripts")
-	move_arms2("test_wait.csv")
+	move_tuck("-u")
+	move_arms_nonstop("test_wait.csv")
 	server()
