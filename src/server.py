@@ -17,7 +17,7 @@ def server():
 		with conn:
 			while True:
 				data = conn.recv(1024)
-				data_string = str(data).lower().replace("b#","").replace("#","").strip()
+				data_string = str(data).lower().replace("b'","").replace("'","").strip()
 				print(data_string)
 				move_arms_nonstop(f"test_{data_string}.csv")
 				switch_tab(0)
