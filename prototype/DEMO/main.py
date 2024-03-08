@@ -6,7 +6,7 @@ import baxter_mouth as bmouth
 from audio_service import AudioService
 import socket
 from time import sleep
-HOST = "141.51.131.144"  # The server's hostname or IP address
+HOST = "141.51.131.141"  # The server's hostname or IP address
 PORT = 65432  # The port used by the server
 
 def main():
