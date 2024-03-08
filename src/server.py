@@ -35,29 +35,28 @@ class ServerNode:
             rospy.loginfo("Connected to client: %s", str(client_address))
              
             while not rospy.is_shutdown():
-                try:
-                    data = client_socket.recv(1024)
-                    if not data:
-                        break
+                data = client_socket.recv(1024)
+                if not data:
+                    break
 
-                    rospy.loginfo("Received data from client: %s", data.decode())
-                    self.publisher.publish(data.decode())
+                rospy.loginfo("Received data from client: %s", data.decode())
+                self.publisher.publish(data.decode())
 
-                except ConnectionResetError:
-                    rospy.loginfo("Connection with client reset.")
-                
-                finally:
-                    client_socket.close()
+            client_socket.close()
+
+    def close(self):
+        rospy.loginfo("Server socket closed")
+        self.server_socket.close()
+
 
 if __name__ == "__main__":
     PORT = 12345
-    HOST = socket.gethostname()
-    IP = socket.gethostbyname(HOST)
+    IP = "141.51.131.147"
 
     server = ServerNode(IP, PORT)
 
     try:
         server.start()
     except rospy.ROSInterruptException:
-        pass
+        server.close()
     
