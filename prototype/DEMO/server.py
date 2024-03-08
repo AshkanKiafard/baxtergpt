@@ -17,23 +17,16 @@ def server():
 			#print(f"Connected by {addr}")
 			while True:
 				data = conn.recv(1024)
-				print(data)
-
-				if data == "happy":
+				data_string = str(data).lower().strip()
+				print(data_string)
+				if "happy" in data_string:
 					tuck_command("-u")
 				else:
 					tuck_command("-t")
 				if not data:
 					break
 
-				conn.sendall(data)
-
 def launch():
-	hotkey("ctrl", "shift", "t")
-	typewrite("baxter")
-	press("enter")
-	typewrite("roscore")
-	press("enter")
 	hotkey("ctrl", "shift", "t")
 	typewrite("baxter")
 	press("enter")
