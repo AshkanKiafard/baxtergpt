@@ -18,7 +18,6 @@ class GesturePlayer:
     def handle_emotion(self):
         if self.current_emotion == "happy":
             pass
-            # todo happy emotion
 
 
 if __name__ == "__main__":
