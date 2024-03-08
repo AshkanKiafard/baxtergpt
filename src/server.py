@@ -19,11 +19,14 @@ def server():
 				data = conn.recv(1024)
 				data_string = str(data).lower().strip()
 				print(data_string)
+				if "greeting" in data_string:
+					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_hi.csv")
 				if "happy" in data_string:
-					tuck_command("-u")
+					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_happy.csv")
 				else:
-					tuck_command("-t")
+					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_sad.csv")
 				if not data:
+					tuck_command("-t")
 					break
 
 def launch():
@@ -35,6 +38,12 @@ def tuck_command(command):
 	typewrite("rosrun baxter_tools tuck_arms.py " + command)
 	press("enter")
 
+def move_arms(path):
+	typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + path)
+	press("enter")
+
 if __name__ == "__main__":
 	launch()
+	tuck_command("-u")
+	move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_wait.csv")
 	server()

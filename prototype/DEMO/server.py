@@ -17,14 +17,15 @@ def server():
 			#print(f"Connected by {addr}")
 			while True:
 				data = conn.recv(1024)
-				data_string = str(data).lower().strip()
-				print(data_string)
-				if "happy" in data_string:
+				print(data)
+				if data == "happy":
 					tuck_command("-u")
 				else:
 					tuck_command("-t")
 				if not data:
 					break
+
+				conn.sendall(data)
 
 def launch():
 	hotkey("ctrl", "shift", "t")
@@ -33,6 +34,10 @@ def launch():
 
 def tuck_command(command):
 	typewrite("rosrun baxter_tools tuck_arms.py " + command)
+	press("enter")
+
+def move_arms(path):
+	typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + command)
 	press("enter")
 
 if __name__ == "__main__":
