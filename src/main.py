@@ -6,7 +6,11 @@ import baxter_mouth as bmouth
 from audio_service import AudioService
 from input_classifier import InputClassifier
 import asyncio
+import socket
 # from responsive_voice import ResponsiveVoice
+
+HOST = "141.51.131.141"
+PORT = 65432
 
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
