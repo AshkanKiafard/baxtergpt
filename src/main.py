@@ -33,25 +33,26 @@ async def main():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.connect((HOST, PORT))
         while True:
-            audio_serv.record()
-            audio_serv.save_recording()
-
-            # convert audio to text with bear
-            user_input = bear.audio_to_text(input_file_path)
-
-            if not user_input:
-                answer = "Sorry, I did not understand that, can you please repeat?"
-                emotion = "confused"
-
+            if not previous_command:
+                answer = "Hi I am Baxter! I'm glad to see some firendly faces! What is your name?"
+                emotion = "greeting"
+                command = "greeting"
             else:
+                audio_serv.record()
+                audio_serv.save_recording()
+
+                # convert audio to text with bear
+                user_input = bear.audio_to_text(input_file_path)
+
+                if not user_input:
+                    answer = "Sorry, I did not understand that, can you please repeat?"
+                    emotion = "confused"
+
                 print("Human:", user_input)
 
                 command = await classifier.classify(user_input)
 
-                if not previous_command:
-                    answer, emotion, context = bbrain.get_respond("Say greeting message. " + user_input, context)
-
-                elif command == "stop":
+                if command == "stop":
                     audio_serv.stop_recording()
 
                     answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
