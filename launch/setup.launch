@@ -1,7 +1,7 @@
 <launch>
 
-  <node pkg="baxtergpt" type="server.py" name="server_node" output ="screen">
-  </node>
+  <node pkg="baxtergpt" type="server.py" name="server_node" output ="screen"></node>
+  <node pkg="baxtergpt" type="gestures_logic.py" name="gesture_player" output ="screen"></node>
 
   
 </launch>
