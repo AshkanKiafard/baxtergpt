@@ -56,5 +56,5 @@ if __name__ == "__main__":
 	launch()
 	tuck_command("-u")
 	move_to_path("/home/ies/ros_ws/src/baxter_examples/scripts")
-	move_arms("test_wait.csv")
+	move_arms2("test_wait.csv")
 	server()
