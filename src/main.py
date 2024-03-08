@@ -6,7 +6,11 @@ import baxter_mouth as bmouth
 from audio_service import AudioService
 from input_classifier import InputClassifier
 import asyncio
+import socket
 # from responsive_voice import ResponsiveVoice
+
+HOST = "141.51.131.141"
+PORT = 65432
 
 async def main():
     input_file_path = '../resources/input/prompt_audio.wav'
@@ -26,56 +30,60 @@ async def main():
     # engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.5)
 
     should_end = False
-    while True:
-        audio_serv.record()
-        audio_serv.save_recording()
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.connect((HOST, PORT))
+        while True:
+            audio_serv.record()
+            audio_serv.save_recording()
 
-        # convert audio to text with bear
-        user_input = bear.audio_to_text(input_file_path)
+            # convert audio to text with bear
+            user_input = bear.audio_to_text(input_file_path)
 
-        # Ashkans comment: Does this if do anything? Cause other if's change answer and emotion again
-        if not user_input:
-            answer = "Sorry, I did not understand that, can you please repeat?"
-            emotion = "confused"
+            if not user_input:
+                answer = "Sorry, I did not understand that, can you please repeat?"
+                emotion = "confused"
 
-        print("Human:", user_input)
+            else:
+                print("Human:", user_input)
 
-        command = await classifier.classify(user_input)
+                command = await classifier.classify(user_input)
 
-        if not previous_command:
-            answer, emotion, context = bbrain.get_respond("Say greeting message. " + user_input, context)
+                if not previous_command:
+                    answer, emotion, context = bbrain.get_respond("Say greeting message. " + user_input, context)
 
-        elif command == "stop":
-            audio_serv.stop_recording()
+                elif command == "stop":
+                    audio_serv.stop_recording()
 
-            answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
-            emotion = "sad"
+                    answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
+                    emotion = "sad"
 
-            should_end = True
+                    should_end = True
 
-        elif command == "repeat":
-            answer = "Okay, repeating! " + previous_answer
-            emotion = "confused"
+                elif command == "repeat":
+                    answer = "Okay, repeating! " + previous_answer
+                    emotion = "confused"
 
-        # command == "out_of_scope"
-        else:
-            answer, emotion, context = bbrain.get_respond(user_input, context)
+                # command == "out_of_scope"
+                else:
+                    answer, emotion, context = bbrain.get_respond(user_input, context)
 
-        # generate audio file from response with bmouth
-        bmouth.save_text_to_speech(answer, output_file_path)
+            s.sendall(bytes(emotion, 'utf-8'))
 
-        print(f"Baxter [{emotion}]: {answer}")
+            # generate audio file from response with bmouth
+            bmouth.save_text_to_speech(answer, output_file_path)
 
-        # play audio file with audio_service
-        audio_serv.play(output_file_path + ".wav")
+            print(f"Baxter [{emotion}]: {answer}")
 
-        # engine.say(answer)
+            # play audio file with audio_service
+            audio_serv.play(output_file_path + ".wav")
 
-        previous_answer = answer.replace("Okay, repeating! ", "").strip()
-        previous_command = command
+            # engine.say(answer)
 
-        if should_end:
-            break
+            previous_answer = answer.replace("Okay, repeating! ", "").strip()
+            previous_command = command
+
+            if should_end:
+                break
 
 if __name__ == "__main__":
     asyncio.run(main())

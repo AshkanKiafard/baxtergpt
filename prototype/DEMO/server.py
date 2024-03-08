@@ -1,10 +1,11 @@
 #!/usr/bin/python3
 
 import os
+from pyautogui import press, hotkey, typewrite
 import socket
 # import tuck_arms
 
-HOST = "141.51.131.144"  # Standard loopback interface address (localhost)
+HOST = "141.51.131.141"  # Standard loopback interface address (localhost)
 PORT = 65432  # Port to listen on (non-privileged ports are > 1023)
 
 def server():
@@ -17,17 +18,28 @@ def server():
 			while True:
 				data = conn.recv(1024)
 				print(data)
-
 				if data == "happy":
-					os.system("gnome-terminal -e 'bash -c \"baxter; rosrun baxter_tools tuck_arms.py -u\"'")
+					tuck_command("-u")
 				else:
-					os.system("gnome-terminal -e 'bash -c \"baxter; rosrun baxter_tools tuck_arms.py -t\"'")
-
+					tuck_command("-t")
 				if not data:
 					break
 
 				conn.sendall(data)
 
+def launch():
+	hotkey("ctrl", "shift", "t")
+	typewrite("baxter")
+	press("enter")
+
+def tuck_command(command):
+	typewrite("rosrun baxter_tools tuck_arms.py " + command)
+	press("enter")
+
+def move_arms(path):
+	typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + command)
+	press("enter")
+
 if __name__ == "__main__":
-	os.system("gnome-terminal -e 'bash -c \"baxter;roscore; bash\"'")
+	launch()
 	server()
