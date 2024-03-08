@@ -18,16 +18,16 @@ def server():
 				data = conn.recv(1024)
 				print(data)
 
-				#tucker = tuck_arms.Tuck("-t" if data == "happy" else "-u")
-				#rospy.on_shutdown(tucker.clean_shutdown)
-				#tucker.supervised_tuck()
+				if data == "happy":
+					os.system("gnome-terminal -e 'bash -c \"baxter; rosrun baxter_tools tuck_arms.py -u\"'")
+				else:
+					os.system("gnome-terminal -e 'bash -c \"baxter; rosrun baxter_tools tuck_arms.py -t\"'")
 
 				if not data:
 					break
+
 				conn.sendall(data)
 
-
-
 if __name__ == "__main__":
-	os.system("gnome-terminal -e 'bash -c \"echo baxter;echo roscore; bash\"'")
-	os.system("gnome-terminal -e 'bash -c \"echo baxter;echo script move arms\"'")
+	os.system("gnome-terminal -e 'bash -c \"baxter;roscore; bash\"'")
+	server()
