@@ -20,11 +20,11 @@ def server():
 				data_string = str(data).lower().strip()
 				print(data_string)
 				if "greeting" in data_string:
-					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_hi.csv")
+					move_arms("test_hi.csv")
 				if "happy" in data_string:
-					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_happy.csv")
+					move_arms("test_happy.csv")
 				else:
-					move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_sad.csv")
+					move_arms("test_sad.csv")
 				if not data:
 					tuck_command("-t")
 					break
@@ -42,8 +42,19 @@ def move_arms(path):
 	typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + path)
 	press("enter")
 
+def move_arms2(path):
+	typewrite("rosrun baxter_examples joint_position_file_playback2.py -f " + path)
+	press("enter")
+
+def move_to_path(path):
+	path_list = path.split("/")
+	for p in path_list:
+		typewrite("cd " + p)
+		press("enter")
+
 if __name__ == "__main__":
 	launch()
 	tuck_command("-u")
-	move_arms("/home/ies/ros_ws/src/baxter_examples/scripts/test_wait.csv")
+	move_to_path("/home/ies/ros_ws/src/baxter_examples/scripts")
+	move_arms("test_wait.csv")
 	server()
