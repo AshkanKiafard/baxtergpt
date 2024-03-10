@@ -4,7 +4,6 @@ from pvrecorder import PvRecorder
 from time import sleep
 import simpleaudio as sa
 import wave, struct, threading
-from pygame import mixer 
 
 class AudioService:
     """
@@ -15,23 +14,6 @@ class AudioService:
     The automatic method will begin the recording and await from user to stop speaking for at least two seconds.
 
     Please ensure that the correct recording device is set before you begin the recording process!
-
-    Methods:
-        set_recording_method(recording_method: str) - sets the recording method to auto or manual.
-        show_recording_devices() - prints an array of all available recording devices to terminal.
-        set_recording_device(index: int) - sets the recording device from the devices array.
-        set_output_path(path: str) - sets the record path for audio output.
-
-        record(time: str) - begins the recording process.
-        pause_recording() - pauses the recording.
-        stop_recording() - stops the recording process.
-        stop_recording_with_user_input() - stops the recording process when user presses Enter.
-
-        set_automatic_save() - sets whether the audio should be automatically saved after recording is finished.
-        save_recording() - saves previously recorded audio into a new .wav audio file.
-        
-        play(path: str) - Plays an audio file in the .wav format from the given path.
-        stop_playing() - Used to interupt the playing
     """
     _CHANNELS: int = 2
     _FRAME_LENGTH: int = 512
@@ -134,22 +116,20 @@ class AudioService:
     def _is_in_range(var: int) -> bool:
         return var > 100 or var < -100
 
-    def _play_threading(self, path):
+    @staticmethod
+    def _play_threading(path):
         """
         Method used in play thread.
 
         :param path: path to the wav file to play 
         """
+        print("Playing " + path)
+        wav = sa.WaveObject.from_wave_file(path)
+        player = wav.play()
+        player.wait_done()
 
-        mixer.init()
-        mixer.music.load(path)
-        mixer.music.play()
-        
-        # Wait for audio playback to finish or until is_playing flag is clear
-        while mixer.music.get_busy():
+        while player.is_playing():
             sleep(0.2)
-        
-        mixer.quit()
 
     def set_output_path(self, path: str):
         """
@@ -239,5 +219,4 @@ class AudioService:
         """
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
-        play_thread.join() 
-        
+        play_thread.join()

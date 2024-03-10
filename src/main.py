@@ -1,13 +1,11 @@
 #!/usr/bin/python3
 
-import baxter_brain as bbrain
-import baxter_ear as bear
-import baxter_mouth as bmouth
-from audio_service import AudioService
-from input_classifier import InputClassifier
-import asyncio
-import socket
-# from responsive_voice import ResponsiveVoice
+from src.services import response_service as rep_serv
+from src.services import text_to_audio_service as tta_serv
+from src.services import audio_to_text_service as att_serv
+from src.services.audio_service import AudioService
+from src.rasa.input_classifier import InputClassifier
+import asyncio, socket
 
 HOST = "141.51.131.141"
 PORT = 65432
@@ -26,9 +24,6 @@ async def main():
     audio_serv.set_output_path(input_file_path)
     audio_serv.set_recording_device(1)
 
-    # initializing the text-to-speech engine
-    # engine = ResponsiveVoice(gender=ResponsiveVoice.MALE, rate=0.5)
-
     should_end = False
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.connect((HOST, PORT))
@@ -41,8 +36,8 @@ async def main():
                 audio_serv.record()
                 audio_serv.save_recording()
 
-                # convert audio to text with bear
-                user_input = bear.audio_to_text(input_file_path)
+                # convert audio to text with att_serv
+                user_input = att_serv.audio_to_text(input_file_path)
 
                 if not user_input:
                     answer = "Sorry, I did not understand that, can you please repeat?"
@@ -66,12 +61,12 @@ async def main():
 
                 # command == "out_of_scope"
                 else:
-                    answer, emotion, context = bbrain.get_respond(user_input, context)
+                    answer, emotion, context = rep_serv.get_respond(user_input, context)
 
             s.sendall(bytes(emotion, 'utf-8'))
 
-            # generate audio file from response with bmouth
-            bmouth.save_text_to_speech(answer, output_file_path)
+            # generate audio file from response with tta_serv
+            tta_serv.save_text_to_speech(answer, output_file_path)
 
             print(f"Baxter [{emotion}]: {answer}")
 

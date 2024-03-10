@@ -1,48 +1,51 @@
 #!/usr/bin/python3
 
-import os
 from pyautogui import press, hotkey, typewrite
 import socket
-# import tuck_arms
 
-HOST = "141.51.131.141"  # Standard loopback interface address (localhost)
-PORT = 65432  # Port to listen on (non-privileged ports are > 1023)
+HOST = "141.51.131.141"
+PORT = 65432
 PATH = "/ros_ws/src/baxter_examples/scripts"
+#TODO: Relocate scripts to the project folder (resources/scripts/records)!
 
-def server():
+def run_server():
 	with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
 		s.bind((HOST, PORT))
 		s.listen()
 		conn, addr = s.accept()
-		with conn:
-			while True:
-				data = conn.recv(1024)
-				data_string = str(data).lower().replace("b'","").replace("'","").strip()
-				print(data_string)
-				move_arms_nonstop(f"test_{data_string}.csv")
-				switch_tab(0)
-				move_face(f"face_{data_string}.jpg")
-				switch_tab(1)
-				if not data:
-					move_tuck("-t")
-					break
+		while True:
+			data = conn.recv(1024)
+			data_string = to_string(data)
+			print(data_string)
+			move_arms_nowait(data_string)
+			move_face(data_string)
 
-def move_face(path):
+			if not data:
+				move_tuck("-t")
+				#TODO: Close terminals
+				break
+
+def to_string(data):
+	return str(data).lower().replace("b'","").replace("'","").strip()
+
+def move_face(data_string):
 	try:
-		typewrite("rosrun baxter_examples xdisplay_image.py -f " + path)
+		switch_tab(0)
+		typewrite(f"rosrun baxter_examples xdisplay_image.py -f face_{data_string}.jpg")
 		press("enter")
-	except e:
+		switch_tab(1)
+	except Exception as e:
 		pass
 
-def move_arms_nonstop(path):
+def move_arms_nowait(data_string):
 	try:
-		typewrite("rosrun baxter_examples joint_position_file_playback.py -f " + path)
+		typewrite(f"rosrun baxter_examples joint_position_file_playback.py -f test_{data_string}.csv")
 		press("enter")
-	except e:
+	except Exception as e:
 		pass
 
-def move_arms(path):
-	typewrite("rosrun baxter_examples joint_position_file_playback2.py -f " + path)
+def move_arms(data_string):
+	typewrite(f"rosrun baxter_examples joint_position_file_playback2.py -f test_{data_string}.csv")
 	press("enter")
 
 def move_tuck(command):
@@ -56,20 +59,17 @@ def allocate_path(path):
 		press("enter")
 
 def switch_tab(tab_nr):
-	if tab_nr:
-		hotkey("ctrl", "pgdn")
-	else:
-		hotkey("ctrl", "pgup")
+	hotkey("ctrl", "pgdn") if tab_nr else hotkey("ctrl", "pgup")
 
-def launch():
-	hotkey("ctrl", "shift", "t")
-	typewrite("baxter")
-	press("enter")
-	allocate_path(PATH)
+def launch_terminals():
+	for _ in range(2):
+		hotkey("ctrl", "shift", "t")
+		typewrite("baxter")
+		press("enter")
+		allocate_path(PATH)
 
 if __name__ == "__main__":
-	launch()
-	launch()
+	launch_terminals()
 	#move_tuck("-u")
-	move_arms("test_wait.csv")
-	server()
+	move_arms("resources/records/test_wait.csv")
+	run_server()

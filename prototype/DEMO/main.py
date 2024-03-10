@@ -24,12 +24,12 @@ def main():
             audio_serv.record()
             audio_serv.save_recording()
 
-            # convert audio to text with bear
+            # convert audio to text with att_serv
             req_text = bear.audio_to_text(input_file_path)
             if req_text != "":
                 print("Human:", req_text)
 
-                # give the text to bbrain and get a response wit emotion
+                # give the text to rep_serv and get a response wit emotion
                 answer, emotion, context = bbrain.get_respond(req_text, context)
 
                 s.sendall(bytes(emotion, 'utf-8'))
@@ -37,7 +37,7 @@ def main():
                 print("[Baxter emotion]: ", emotion)
                 print("Baxter: ", answer)
 
-                # generate audio file from response with bmouth
+                # generate audio file from response with tta_serv
                 bmouth.save_text_to_speech(answer, output_file_path)
 
                 # play audio file with audio_service
