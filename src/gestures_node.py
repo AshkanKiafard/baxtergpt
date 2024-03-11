@@ -3,9 +3,9 @@ import rospy
 from std_msgs.msg import String
 
 
-class GesturePlayer:
+class GestureNode:
     def __init__(self):
-        rospy.init_node('gesture_player', anonymous=True)
+        rospy.init_node('gesture_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
         self.current_emotion = ""
         rospy.spin()
@@ -14,6 +14,7 @@ class GesturePlayer:
         self.current_emotion = data.data
         rospy.loginfo("current emotion: " + data.data)
         self.current_emotion = data.data
+        self.handle_emotion()
 
     def handle_emotion(self):
         if self.current_emotion == "happy":
@@ -21,5 +22,5 @@ class GesturePlayer:
 
 
 if __name__ == "__main__":
-    GesturePlayer()
+    GestureNode()
 

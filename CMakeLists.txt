@@ -12,6 +12,7 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
 )
 
+catkin_python_setup()
 
 generate_messages(DEPENDENCIES std_msgs)
 catkin_package()
