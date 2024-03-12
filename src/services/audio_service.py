@@ -3,7 +3,7 @@
 from pvrecorder import PvRecorder
 from time import sleep
 import simpleaudio as sa
-import wave, struct, threading
+import wave, struct, threading, contextlib
 
 class AudioService:
     """
@@ -17,6 +17,8 @@ class AudioService:
     """
     _CHANNELS: int = 2
     _FRAME_LENGTH: int = 512
+    _SILENCE_THRESHOLD = 25
+    _NOISE_THRESHOLD = 30
 
     _device_index: int = 0
     _path: str = "output.wav"
@@ -91,7 +93,7 @@ class AudioService:
 
         print("\r◉ Recording", end="")
         silent: int = 0
-        while self._is_recording.is_set() and silent < 60:
+        while self._is_recording.is_set() and silent < self._SILENCE_THRESHOLD:
             output = recorder.read()
             if self._recording_method == "auto" and len(list(filter(self._is_in_range, output))) < 100:
                 silent += 1
@@ -112,9 +114,8 @@ class AudioService:
         print("\r◼ Recording finished")
         recorder.stop()
 
-    @staticmethod
-    def _is_in_range(var: int) -> bool:
-        return var > 100 or var < -100
+    def _is_in_range(self, var: int) -> bool:
+        return var > self._NOISE_THRESHOLD or var < -self._NOISE_THRESHOLD
 
     @staticmethod
     def _play_threading(path):
@@ -220,3 +221,21 @@ class AudioService:
         play_thread = threading.Thread(target=self._play_threading, args=(path,), daemon=True)
         play_thread.start()
         play_thread.join()
+
+    @staticmethod
+    def get_duration(path):
+        """
+        Returns the duration of a given .wav file in seconds.
+        """
+        with contextlib.closing(wave.open(path, 'r')) as f:
+            return f.getnframes() / float(f.getframerate())
+
+
+if __name__ == "__main__":
+    path = "../resources/audio/input/prompt_audio.wav"
+    audioserv = AudioService(recording_method="auto")
+    audioserv.set_output_path(path)
+    audioserv.set_recording_device(3)
+    audioserv.record()
+    audioserv.save_recording()
+    print(audioserv.get_duration(path))
