@@ -7,6 +7,7 @@ from std_msgs.msg import String
 import os
 import rospkg
 import json
+import subprocess
 
 
 class GesturesNode(object):
@@ -27,6 +28,11 @@ class GesturesNode(object):
         r = rospkg.RosPack()
         pkg_path = r.get_path('baxtergpt')
 
+        if self.data["command"] == "start":
+            # untuck
+            command = "rosrun baxter_tools tuck_arms.py -u"
+            subprocess.call(command, shell=True)
+
         path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
         if os.path.exists(path):
             map_file(path)
@@ -35,10 +41,9 @@ class GesturesNode(object):
             map_file(path)
 
         if self.data["command"] == "stop":
-            pass
-
-
-
+            # tuck
+            command = "rosrun baxter_tools tuck_arms.py -t"
+            subprocess.call(command, shell=True)
 
 
 def try_float(x):
