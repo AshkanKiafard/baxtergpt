@@ -1,4 +1,4 @@
-mport os
+import os
 from rasa.core.agent import Agent
 from rasa.model import get_latest_model
 
@@ -16,7 +16,7 @@ class InputClassifier:
     """
     _model_path: str
 
-    def __init__(self, model_path: str = os.path.join(os.path.dirname(__file__), "rasa_model/models")):
+    def __init__(self, model_path: str = os.path.join(os.path.dirname(__file__), "../rasa_model/models")):
         """
     
         :param model_path: path to the model directory or to a specific model, 

@@ -1,13 +1,12 @@
-#!/usr/bin/python3
 
-from src.services import response_service as rep_serv
-from src.services import text_to_audio_service as tta_serv
-from src.services import audio_to_text_service as att_serv
-from src.services.audio_service import AudioService
-from src.rasa.input_classifier import InputClassifier
-import asyncio, socket
+from services import response_service as rep_serv
+from services import text_to_audio_service as tta_serv
+from services import audio_to_text_service as att_serv
+from services.audio_service import AudioService
+from services.input_classifier import InputClassifier
+import asyncio, socket, json
 
-HOST = "141.51.131.141"
+HOST = "141.51.131.147"
 PORT = 65432
 
 async def main():
@@ -18,6 +17,7 @@ async def main():
     context = None
     previous_answer = None
     previous_command = None
+    message = None
 
     # initializing the audio service
     audio_serv = AudioService(recording_method="auto")
@@ -31,7 +31,7 @@ async def main():
             if not previous_command:
                 answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
-                command = "greeting"
+                command = "start"
             else:
                 audio_serv.record()
                 audio_serv.save_recording()
@@ -42,38 +42,41 @@ async def main():
                 if not user_input:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
+                    command = "out_of_scope"
+                    print("Human:", user_input)
 
-                print("Human:", user_input)
-
-                command = await classifier.classify(user_input)
-
-                if command == "stop":
-                    audio_serv.stop_recording()
-
-                    answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
-                    emotion = "sad"
-
-                    should_end = True
-
-                elif command == "repeat":
-                    answer = "Okay, repeating! " + previous_answer
-                    emotion = "confused"
-
-                # command == "out_of_scope"
                 else:
-                    answer, emotion, context = rep_serv.get_respond(user_input, context)
+                    print("Human:", user_input)
 
-            s.sendall(bytes(emotion, 'utf-8'))
+                    command = await classifier.classify(user_input)
+
+                    if command == "stop":
+                        audio_serv.stop_recording()
+
+                        answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
+                        emotion = "sad"
+                        should_end = True
+
+                    elif command == "repeat":
+                        answer = "Okay, repeating! " + previous_answer
+                        emotion = "confused"
+
+                    # command == "out_of_scope"
+                    else:
+                        answer, emotion, context = rep_serv.get_respond(user_input, context)
 
             # generate audio file from response with tta_serv
             tta_serv.save_text_to_speech(answer, output_file_path)
 
             print(f"Baxter [{emotion}]: {answer}")
+            duration = audio_serv.get_duration(output_file_path)
+
+            message = {"emotion": emotion, "command": command, "audio_duration": duration}
+            message = json.dumps(message)
+            s.sendall(bytes(message, 'utf-8'))
 
             # play audio file with audio_service
             audio_serv.play(output_file_path)
-
-            # engine.say(answer)
 
             previous_answer = answer.replace("Okay, repeating! ", "").strip()
             previous_command = command
