@@ -6,6 +6,7 @@ from baxter_interface import CHECK_VERSION
 from std_msgs.msg import String
 import os
 import rospkg
+import json
 
 
 class GesturesNode(object):
@@ -13,21 +14,31 @@ class GesturesNode(object):
         rospy.init_node('gestures_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
 
-        self.current_emotion = ""
+        self.data = {}
         rospy.spin()
 
     def callback(self, data):
-        self.current_emotion = data.data
-        rospy.loginfo("current emotion: " + data.data)
-        self.current_emotion = data.data
+        """
+        call back function when socket data are received
+        @param data: payload
+        """
+        self.data = json.loads(data.data)
+
         r = rospkg.RosPack()
         pkg_path = r.get_path('baxtergpt')
-        path = os.path.join(pkg_path, "resources/records/" + self.current_emotion + ".csv")
+
+        path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
         if os.path.exists(path):
             map_file(path)
         else:
             path = os.path.join(pkg_path, "resources/records/wait.csv")
             map_file(path)
+
+        if self.data["command"] == "stop":
+            pass
+
+
+
 
 
 def try_float(x):
