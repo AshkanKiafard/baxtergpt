@@ -2,10 +2,11 @@
 
 ### PLANNED TASKS
 
-- [ ] [Speed up the conversation](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/10)
-- [ ] [Continue to fetch the dialogue logic](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/11)
-- [ ] [Figure out, how "Baxter Move-it" works](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/12)
-- [ ] [Set Baxter environment, create Baxter config](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/13)
+- [ ] [ **[OMAR]** Code in tuck commands](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/15)
+- [ ] [ **[OMAR]** Code in the greeting and leaving scenarios](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/16)
+- [ ] [ **[OMAR]** Make Baxter movements time dependent](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/17)
+- [ ] [ **[ASHKAN]** Record animations](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/14)
+- [ ] [ **[KRISTIAN]** Create face animations](https://git.ies.uni-kassel.de/ihr2/ihr24/baxtergpt/-/issues/18)
 
 ### NEXT MEETING
 15.03 13:00 via Zoom: https://uni-kassel.zoom.us/j/2172325568
