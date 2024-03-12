@@ -11,8 +11,8 @@ HOST = "141.51.131.141"
 PORT = 65432
 
 async def main():
-    input_file_path = '../resources/input/prompt_audio.wav'
-    output_file_path = '../resources/output/baxter_audio'
+    input_file_path = '../resources/audio/input/prompt_audio.wav'
+    output_file_path = '../resources/audio/output/baxter_audio.wav'
 
     classifier = InputClassifier()
     context = None
@@ -29,7 +29,7 @@ async def main():
         s.connect((HOST, PORT))
         while True:
             if not previous_command:
-                answer = "Hi I am Baxter! I'm glad to see some firendly faces! What is your name?"
+                answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
                 command = "greeting"
             else:
@@ -71,7 +71,7 @@ async def main():
             print(f"Baxter [{emotion}]: {answer}")
 
             # play audio file with audio_service
-            audio_serv.play(output_file_path + ".wav")
+            audio_serv.play(output_file_path)
 
             # engine.say(answer)
 
