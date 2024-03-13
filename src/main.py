@@ -27,11 +27,15 @@ async def main():
     should_end = False
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.connect((HOST, PORT))
+        # untuck baxter
+        message = json.dumps({"emotion": None, "command": "start", "audio_duration": None})
+        s.sendall(bytes(message, 'utf-8'))
+
         while True:
             if not previous_command:
                 answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
-                command = "start"
+                command = "out_of_scope"
             else:
                 audio_serv.record()
                 audio_serv.save_recording()
@@ -39,7 +43,7 @@ async def main():
                 # convert audio to text with att_serv
                 user_input = att_serv.audio_to_text(input_file_path)
 
-                if not user_input:
+                if not user_input or len(user_input) < 3:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
                     command = "out_of_scope"
@@ -47,7 +51,7 @@ async def main():
 
                 else:
                     print("Human:", user_input)
-
+                    # get the command from rasa 
                     command = await classifier.classify(user_input)
 
                     if command == "stop":
