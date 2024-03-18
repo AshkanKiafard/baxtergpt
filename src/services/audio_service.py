@@ -46,13 +46,12 @@ class AudioService:
             self._recording_method = recording_method
 
     @staticmethod
-    def show_recording_devices():
+    def get_recording_devices():
         """
         Prints an array of all available recording devices to terminal.
         Use this method to set up the correct recording device before you begin recording!
         """
-        devices = PvRecorder.get_available_devices()
-        print(devices)
+        return PvRecorder.get_available_devices()
 
     def set_recording_device(self, index: int = 0):
         """

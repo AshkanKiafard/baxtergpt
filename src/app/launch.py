@@ -1,0 +1,130 @@
+import tkinter as tk
+import json
+from tkinter import StringVar, BooleanVar, ttk
+from src.services.audio_service import AudioService
+from src.services.main_chat_service import MainService
+from dialogue import DialogueWindow
+
+def get_connection_ip():
+    return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
+
+def get_user_ip():
+    return f"{ip_entry_var1.get()}.{ip_entry_var2.get()}.{ip_entry_var3.get()}.{ip_entry_var4.get()}"
+
+def get_port():
+    return f"{port_entry_var.get()}"
+
+def save_json():
+    data = json.dumps({"ip_entry": get_user_ip(),
+                       "connect_to_entry": get_connection_ip(),
+                       "port": get_port(),
+                       "device": output_device_box.current()})
+
+    with open("data.json", "w") as json_f:
+        json.dump(data, json_f)
+
+def load_json():
+    with open("data.json") as json_f:
+        data = json.loads(json.load(json_f))
+        ip_entry_string = str(data["ip_entry"]).split('.')
+        connect_to_string = str(data["connect_to_entry"]).split('.')
+        ip_entry_var1.set(ip_entry_string[0])
+        ip_entry_var2.set(ip_entry_string[1])
+        ip_entry_var3.set(ip_entry_string[2])
+        ip_entry_var4.set(ip_entry_string[3])
+
+        connect_to_var1.set(connect_to_string[0])
+        connect_to_var2.set(connect_to_string[1])
+        connect_to_var3.set(connect_to_string[2])
+        connect_to_var4.set(connect_to_string[3])
+
+        port_entry_var.set(data["port"])
+        output_device_box.current(data["device"])
+
+root = tk.Tk()
+root.title("Baxconnect")
+root.wm_resizable(width=False, height=False)
+audio_serv = AudioService(recording_method="auto")
+devices = audio_serv.get_recording_devices()
+chosen_device = StringVar(value=devices[0])
+
+entries_frame = tk.LabelFrame(root, text="Connection Settings", width=325, height=100, padx=10, pady=3)
+entries_frame.pack(padx=5, pady=0)
+connect_button_frame = tk.Frame(root, width=325, height=100)
+connect_button_frame.pack(padx=10, pady=5, side="left")
+
+
+# Entries for user local IP
+ip_entry_var1 = StringVar(value="000")
+ip_entry_var2 = StringVar(value="000")
+ip_entry_var4 = StringVar(value="000")
+ip_entry_var3 = StringVar(value="000")
+
+ip_entry1 = tk.Entry(entries_frame, width=3, justify="right", textvariable=ip_entry_var1)
+ip_entry2 = tk.Entry(entries_frame, width=3, justify="right", textvariable=ip_entry_var2)
+ip_entry3 = tk.Entry(entries_frame, width=3, justify="right", textvariable=ip_entry_var3)
+ip_entry4 = tk.Entry(entries_frame, width=3, justify="right", textvariable=ip_entry_var4)
+
+# Entries for destination IP
+connect_to_var1 = StringVar(value="000")
+connect_to_var2 = StringVar(value="000")
+connect_to_var3 = StringVar(value="000")
+connect_to_var4 = StringVar(value="000")
+
+connect_to_entry1 = tk.Entry(entries_frame, width=3, justify="right", textvariable=connect_to_var1)
+connect_to_entry2 = tk.Entry(entries_frame, width=3, justify="right", textvariable=connect_to_var2)
+connect_to_entry3 = tk.Entry(entries_frame, width=3, justify="right", textvariable=connect_to_var3)
+connect_to_entry4 = tk.Entry(entries_frame, width=3, justify="right", textvariable=connect_to_var4)
+
+# Port entry
+port_entry_var = StringVar(value="12345")
+port_entry = tk.Entry(entries_frame, width=5, justify="right", textvariable=port_entry_var)
+
+# Placing elements on screen
+tk.Label(entries_frame, text="Your IP: ").place(x=0, y=0)
+ip_entry1.place(x=80, y=0)
+tk.Label(entries_frame, text=".").place(x=101, y=0)
+ip_entry2.place(x=110, y=0)
+tk.Label(entries_frame, text=".").place(x=131, y=0)
+ip_entry3.place(x=140, y=0)
+tk.Label(entries_frame, text=".").place(x=161, y=0)
+ip_entry4.place(x=170, y=0)
+
+tk.Label(entries_frame, text="Connect to: ").place(x=0, y=25)
+connect_to_entry1.place(x=80, y=25)
+tk.Label(entries_frame, text=".").place(x=101, y=25)
+connect_to_entry2.place(x=110, y=25)
+tk.Label(entries_frame, text=".").place(x=131, y=25)
+connect_to_entry3.place(x=140, y=25)
+tk.Label(entries_frame, text=".").place(x=161, y=25)
+connect_to_entry4.place(x=170, y=25)
+tk.Label(entries_frame, text="Port: ").place(x=200, y=25)
+port_entry.place(x=235, y=25)
+
+# Audio input device elements
+tk.Label(entries_frame, text="Input device: ").place(x=0, y=50)
+output_device_box = ttk.Combobox(entries_frame, textvariable=chosen_device, values=devices, width=len(devices[0]))
+output_device_box.place(x=80, y=50)
+
+# Connect button
+def connect():
+    save_json()
+    audio_serv.set_recording_device(output_device_box.current())
+    #dialogue_win = DialogueWindow()
+    main_serv = MainService(audio_service=audio_serv, offline_mode=offline_var.get())
+    main_serv.connect(get_connection_ip(), get_port())
+    main_serv.run_async()
+
+connect_button = tk.Button(connect_button_frame, text="Connect", command=connect)
+
+offline_var = BooleanVar(value=True)
+offline_checkbutton = tk.Checkbutton(connect_button_frame, text="Offline Mode", variable=offline_var)
+connect_button.grid(row=0, column=0)
+offline_checkbutton.grid(row=0, column=1, padx=10)
+
+# Initializing the application
+def start():
+    load_json()
+    root.mainloop()
+
+start()
