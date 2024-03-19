@@ -1,10 +1,9 @@
-
 from src.services import response_service as rep_serv
 from src.services import text_to_audio_service as tta_serv
 from src.services import audio_to_text_service as att_serv
 from src.services.audio_service import AudioService
 from src.services.input_classifier import InputClassifier
-from src.app.dialogue import DialogueWindow
+from src.app.chat import DialogueWindow
 import asyncio, socket, json
 
 class MainService:

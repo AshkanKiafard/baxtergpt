@@ -5,7 +5,7 @@ import tkinter.font as tkFont
 from tkinter import StringVar, BooleanVar, ttk
 from src.services.audio_service import AudioService
 from src.services.main_chat_service import MainService
-from dialogue import DialogueWindow
+from chat import DialogueWindow
 
 def get_connection_ip():
     return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
@@ -48,15 +48,13 @@ root.title("Baxconnect")
 icon = tk.PhotoImage(file="logo.png")
 root.iconphoto(True, icon)
 root.wm_resizable(width=False, height=False)
-tkFont.nametofont("TkDefaultFont").configure(size=12, family="Segoe UI")
-tkFont.nametofont("TkTextFont").configure(size=10, family="Segoe UI")
 
 audio_serv = AudioService(recording_method="auto")
 devices = audio_serv.get_recording_devices()
 chosen_device = StringVar(value=devices[0])
 dialogue_win: DialogueWindow
 
-entries_frame = tk.LabelFrame(root, text="Connection Settings", width=365, height=125, padx=10, pady=3)
+entries_frame = tk.LabelFrame(root, text="Connection Settings", width=325, height=100, padx=10, pady=3)
 entries_frame.pack(padx=5, pady=0)
 connect_button_frame = tk.Frame(root, width=325, height=100)
 connect_button_frame.pack(padx=10, pady=5, side="left")
@@ -89,35 +87,37 @@ port_entry = tk.Entry(entries_frame, width=5, justify="right", textvariable=port
 
 # Placing elements on screen
 tk.Label(entries_frame, text="Your IP: ").place(x=0, y=0)
-ip_entry1.place(x=95, y=3)
-tk.Label(entries_frame, text=".").place(x=120, y=3)
-ip_entry2.place(x=126, y=3)
-tk.Label(entries_frame, text=".").place(x=150, y=0)
-ip_entry3.place(x=156, y=3)
-tk.Label(entries_frame, text=".").place(x=180, y=0)
-ip_entry4.place(x=186, y=3)
+ip_entry1.place(x=80, y=0)
+tk.Label(entries_frame, text=".").place(x=101, y=0)
+ip_entry2.place(x=110, y=0)
+tk.Label(entries_frame, text=".").place(x=131, y=0)
+ip_entry3.place(x=140, y=0)
+tk.Label(entries_frame, text=".").place(x=161, y=0)
+ip_entry4.place(x=170, y=0)
 
-tk.Label(entries_frame, text="Connect to: ").place(x=0, y=30)
-connect_to_entry1.place(x=95, y=33)
-tk.Label(entries_frame, text=".").place(x=120, y=30)
-connect_to_entry2.place(x=126, y=33)
-tk.Label(entries_frame, text=".").place(x=150, y=30)
-connect_to_entry3.place(x=156, y=33)
-tk.Label(entries_frame, text=".").place(x=180, y=30)
-connect_to_entry4.place(x=186, y=33)
-tk.Label(entries_frame, text="Port: ").place(x=218, y=30)
-port_entry.place(x=263, y=33)
+tk.Label(entries_frame, text="Connect to: ").place(x=0, y=25)
+connect_to_entry1.place(x=80, y=25)
+tk.Label(entries_frame, text=".").place(x=101, y=25)
+connect_to_entry2.place(x=110, y=25)
+tk.Label(entries_frame, text=".").place(x=131, y=25)
+connect_to_entry3.place(x=140, y=25)
+tk.Label(entries_frame, text=".").place(x=161, y=25)
+connect_to_entry4.place(x=170, y=25)
+tk.Label(entries_frame, text="Port: ").place(x=200, y=25)
+port_entry.place(x=235, y=25)
 
 # Audio input device elements
-tk.Label(entries_frame, text="Input device: ").place(x=0, y=60)
+tk.Label(entries_frame, text="Input device: ").place(x=0, y=50)
 output_device_box = ttk.Combobox(entries_frame, textvariable=chosen_device, values=devices, width=len(devices[0]))
-output_device_box.place(x=95, y=63)
+output_device_box.place(x=80, y=50)
+
+
 
 # Connect button
 def connect():
     save_json()
     audio_serv.set_recording_device(output_device_box.current())
-    connect_button.configure(state="disabled", text="Connected")
+    connect_button.configure(state="disabled", text="Running")
     global dialogue_win
     dialogue_win = DialogueWindow(onclose_func=on_dialogue_closing)
     chat_thread = threading.Thread(target=_chat_threading, args=(dialogue_win,), daemon=True)
