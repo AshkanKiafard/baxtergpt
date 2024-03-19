@@ -4,34 +4,45 @@ from src.services import text_to_audio_service as tta_serv
 from src.services import audio_to_text_service as att_serv
 from src.services.audio_service import AudioService
 from src.services.input_classifier import InputClassifier
+from src.app.dialogue import DialogueWindow
 import asyncio, socket, json
 
 class MainService:
     _connection_socket: socket
     _audio_service: AudioService
+    _output_win: DialogueWindow
     _offline_mode: bool
+    _should_end: bool
 
     _input_file_path = '../../resources/input/prompt_audio.wav'
     _output_file_path = '../../resources/output/baxter_audio'
 
-    def __init__(self, audio_service: AudioService, offline_mode: bool = False):
+    def __init__(self, audio_service: AudioService, output_win: DialogueWindow, offline_mode: bool = False):
         self._offline_mode = offline_mode
+        self._output_win = output_win
         self._audio_service = audio_service
         self._audio_service.set_output_path(self._input_file_path)
 
     def connect(self, host, port):
         if not self._offline_mode:
+            self._send_response_to_app(True, f"Connecting to {host}:{port}. Please wait...")
             self._connection_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self._connection_socket.connect((host, port))
+            try:
+                self._connection_socket.connect((host, port))
+            except Exception as e:
+                self._send_response_to_app(False,"Connection failed. Please restart!")
+                raise e
 
-    async def _main(self):
+            self._send_response_to_app(True, "Connection successful!")
+
+    async def _mainloop(self):
         classifier = InputClassifier()
         context = None
         previous_answer = None
         previous_command = None
         message = None
 
-        should_end = False
+        self._should_end = False
 
         # Un-tuck Baxter
         if not self._offline_mode:
@@ -39,34 +50,42 @@ class MainService:
             self._connection_socket.sendall(bytes(message, 'utf-8'))
 
         while True:
+            if self._should_end:
+                self._send_response_to_app(False, "Dialogue finished. Please restart!")
+                break
+
             if not previous_command:
                 answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
                 command = "out_of_scope"
             else:
+                self._send_response_to_app(True, "Recording your voice...")
                 self._audio_service.record()
                 self._audio_service.save_recording()
 
                 # Convert audio to text with att_serv
+                self._send_response_to_app(True, "Translating your speech...")
                 user_input = att_serv.audio_to_text(self._input_file_path)
 
                 if not user_input or len(user_input) < 3:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
                     command = "out_of_scope"
-                    print("Human:", user_input)
+                    self._send_line_to_app("[You]" + user_input)
 
                 else:
-                    print("Human:", user_input)
+                    self._send_line_to_app("[You]" + user_input)
+
                     # Get a command from rasa
+                    self._send_response_to_app(True, "Classifying a command...")
                     command = await classifier.classify(user_input)
 
                     if command == "stop":
-                        self._audio_service.stop_recording()
 
+                        self._audio_service.stop_recording()
                         answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
                         emotion = "sad"
-                        should_end = True
+                        self._should_end = True
 
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
@@ -74,12 +93,14 @@ class MainService:
 
                     # command == "out_of_scope"
                     else:
+                        self._send_response_to_app(True, "Getting a response from Baxter...")
                         answer, emotion, context = rep_serv.get_respond(user_input, context)
 
             # generate audio file from response with tta_serv
+            self._send_response_to_app(True, "Creating Baxter's voice line...")
             tta_serv.save_text_to_speech(answer, self._output_file_path)
 
-            print(f"Baxter [{emotion}]: {answer}")
+            self._send_line_to_app(f"[Baxter] ({emotion}) ({command.replace('_', ' ')}) {answer}")
 
             if not self._offline_mode:
                 duration = self._audio_service.get_duration(self._output_file_path + ".wav")
@@ -88,19 +109,26 @@ class MainService:
                 self._connection_socket.sendall(bytes(message, 'utf-8'))
 
             # play audio file with audio_service
+            self._send_response_to_app(True, "Playing Baxter's answer...")
             self._audio_service.play(self._output_file_path + ".wav")
 
             previous_answer = answer.replace("Okay, repeating! ", "").strip()
             previous_command = command
 
-            if should_end:
-                break
+    def _send_response_to_app(self, resp_type: bool, line: str):
+        try:
+            if resp_type:
+                self._output_win.set_response(line)
+            else:
+                self._output_win.raise_error(line)
+        except:
+            self._should_end = True
+
+    def _send_line_to_app(self, line: str):
+        try:
+            self._output_win.add_dialogue_line(line)
+        except:
+            self._should_end = True
 
     def run_async(self):
-        asyncio.run(self._main())
-
-if __name__ == "__main__":
-    auds = AudioService(recording_method="auto")
-    auds.set_recording_device(1)
-    ms = MainService(audio_service=auds, offline_mode=True)
-    ms.run_async()
+        asyncio.run(self._mainloop())
