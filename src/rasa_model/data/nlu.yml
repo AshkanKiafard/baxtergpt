@@ -5,16 +5,23 @@ nlu:
   examples: |
     - cu
     - good bye
-    - cee you later
     - good night
     - bye
     - goodbye
     - have a nice day
-    - see you around
     - bye bye
     - see you later
     - stop
     - end the conversation
+
+- intent: describe_image
+  examples: |
+    - what do you see
+    - can you tell me what is in front of you
+    - describe the surroundings.
+    - what is in the room
+    - provide a description of the scene.
+    
 
 - intent: out_of_scope
   examples: |
@@ -79,10 +86,7 @@ nlu:
   examples: |
     - can you repeat that?
     - what was that again?
-    - could you repeat that, please?
-    - please repeat
     - i need you to repeat what you just said
     - can you say it again?
-    - i missed that, can you repeat?
     - what did you say?
     - repeat

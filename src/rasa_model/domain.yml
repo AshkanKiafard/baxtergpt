@@ -4,11 +4,13 @@ intents:
   - stop
   - repeat
   - out_of_scope
+  - describe_image
 
 actions:
   - action_out_of_scope
   - action_repeat_message
   - action_stop_conversation
+  - action_describe_image
 
 # responses:
 #   action_request:
