@@ -45,3 +45,16 @@ class ActionStopConversation(Action):
 
         dispatcher.utter_message("stop")
         return []
+
+
+class ImageDescriptorRequest(Action):
+    def name(self) -> Text:
+        return "action_describe_image"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+        dispatcher.utter_message("describe the image")
+        # Add logic to generate a response to the user's question
+        return []

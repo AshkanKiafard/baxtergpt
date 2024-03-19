@@ -60,3 +60,28 @@ def get_respond(req, context):
     answer = answer.replace(f'[{emotion}]', '').strip()
 
     return answer, emotion, context
+
+
+def describe_the_image(bytes_image=None, path=None):
+    """
+    describes an image using the llama model, the image can be passed as bytes or a path 
+
+    :return: image text description
+    """
+    if bytes_image:
+        image = bytes_image 
+    else:
+        with open(path, 'rb') as image_file:
+            image = image_file.read()
+        
+    res = ollama.chat(
+        model="llava:latest",
+        messages=[
+            {
+                'role': 'user',
+                'content': 'describe the image',
+                'images': [image]
+            }
+        ]
+    )
+    return res['message']['content']
