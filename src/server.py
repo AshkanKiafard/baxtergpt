@@ -2,6 +2,7 @@
 
 import rospy
 from std_msgs.msg import String
+import gestures_node as gn
 import socket
 
 class ServerNode:
@@ -27,7 +28,7 @@ class ServerNode:
 
     def start(self):
         """
-        accept clients, starts receiving messages and publishes the received data
+        accept clients, starts receiving messages and publishes the received _data
         """
 
         while not rospy.is_shutdown():
@@ -39,7 +40,7 @@ class ServerNode:
                 if not data:
                     break
 
-                rospy.loginfo("Received data from client: %s", data.decode())
+                rospy.loginfo("Received _data from client: %s", data.decode())
                 self.publisher.publish(data.decode())
 
             client_socket.close()
@@ -51,7 +52,7 @@ class ServerNode:
 
 if __name__ == "__main__":
     PORT = 12345
-    IP = "141.51.131.147"
+    IP = "141.51.131.144"
 
     server = ServerNode(IP, PORT)
 

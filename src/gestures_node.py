@@ -20,7 +20,7 @@ class GesturesNode(object):
 
     def callback(self, data):
         """
-        call back function when socket data are received
+        call back function when socket _data are received
         @param data: payload
         """
         self.data = json.loads(data.data)
@@ -125,7 +125,6 @@ def map_file(path):
 
 
 if __name__ == '__main__':
-
     GesturesNode()
     print("Getting robot state... ")
     rs = baxter_interface.RobotEnable(CHECK_VERSION)

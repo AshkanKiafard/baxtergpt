@@ -12,7 +12,7 @@ from time import sleep
 
 
 class ScreenNode:
-    _PLAYTIME = 60
+    _PLAYTIME = 63
     _FRAME_DURATION = 0.1
     """
     Node for sending images and animations to Baxter screen.
@@ -38,7 +38,7 @@ class ScreenNode:
 
         if "emotion" in self._data.keys():
             for i in range(self._PLAYTIME):
-                self._publish_image(f"anim/wait_{i}.png")
+                self._publish_image("/anim/wait_"+str(i+1)+".png")
                 sleep(self._FRAME_DURATION)
         else:
             rospy.logwarn("Data does not contain emotion info!")
@@ -50,8 +50,8 @@ class ScreenNode:
         @param filename: image file name
         """
         img = cv2.imread(os.path.join(self._pkg_path, "resources/images/" + filename))
-        img = cv2.resize(img, (1024, 600))
-        imgmsg = cv_bridge.CvBridge().cv2_to_imgmsg(img, encoding="bgr8")
+        # img = cv2.resize(img, (1024, 600))
+        imgmsg = cv_bridge.CvBridge().cv2_to_imgmsg(img, encoding="8UC3")
         rospy.loginfo("Image published to Baxter screen!")
         self._publisher.publish(imgmsg)
 
