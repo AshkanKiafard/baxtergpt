@@ -80,7 +80,6 @@ class MainService:
                     command = await classifier.classify(user_input)
 
                     if command == "stop":
-
                         self._audio_service.stop_recording()
                         answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
                         emotion = "sad"
