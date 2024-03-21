@@ -1,7 +1,6 @@
 import threading
 import json
 import tkinter as tk
-import tkinter.font as tkFont
 from tkinter import StringVar, BooleanVar, ttk
 from src.services.audio_service import AudioService
 from src.services.main_chat_service import MainService
@@ -20,7 +19,8 @@ def save_json():
     data = json.dumps({"ip_entry": get_user_ip(),
                        "connect_to_entry": get_connection_ip(),
                        "port": get_port(),
-                       "device": output_device_box.current()})
+                       "device": output_device_box.current(),
+                       "offline": offline_var.get()})
 
     with open("data.json", "w") as json_f:
         json.dump(data, json_f)
@@ -42,6 +42,8 @@ def load_json():
 
         port_entry_var.set(data["port"])
         output_device_box.current(data["device"])
+
+        offline_var.set(data["offline"])
 
 root = tk.Tk()
 root.title("Baxconnect")
