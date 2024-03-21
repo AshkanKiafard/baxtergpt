@@ -8,10 +8,17 @@ import os
 import rospkg
 import json
 import subprocess
+import signal
+import sys
 
+r = rospkg.RosPack()
+pkg_path = r.get_path('baxtergpt')
 
 class GesturesNode(object):
     def __init__(self):
+	# untuck
+	tuck_arms("u")
+        signal.signal(signal.SIGINT, signal_handler)
         rospy.init_node('gestures_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
 
@@ -25,31 +32,15 @@ class GesturesNode(object):
         """
         self.data = json.loads(data.data)
 
-        r = rospkg.RosPack()
-        pkg_path = r.get_path('baxtergpt')
-        if "command" in self.data.keys():
-            if self.data["command"] == "start":
-                # untuck
-                command = "rosrun baxter_tools tuck_arms.py -u"
-                subprocess.call(command, shell=True)
+        path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
+        if os.path.exists(path):
+            map_file(path)
+        else:
+            path = os.path.join(pkg_path, "resources/records/wait.csv")
+            map_file(path)
 
-        # play a gesture if available
-        if "emotion" in self.data.keys():
-            if self.data["emotion"]:
-                path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
-                if os.path.exists(path):
-                    map_file(path)
-                else:
-                    path = os.path.join(pkg_path, "resources/records/wait.csv")
-                    map_file(path)
-
-        # stop after playing the gesture
-        if "command" in self.data.keys():
-            if self.data["command"] == "stop":
-                # tuck
-                command = "rosrun baxter_tools tuck_arms.py -t"
-                subprocess.call(command, shell=True)
-
+        if self.data["command"] == "stop":
+            stop()
 
 def try_float(x):
     try:
@@ -85,7 +76,7 @@ def map_file(path):
     right = baxter_interface.Limb('right')
     grip_left = baxter_interface.Gripper('left', CHECK_VERSION)
     grip_right = baxter_interface.Gripper('right', CHECK_VERSION)
-    rate = rospy.Rate(1000)
+    rate = rospy.Rate(100)
 
     if grip_left.error():
         grip_left.reset()
@@ -128,6 +119,17 @@ def map_file(path):
 
     return True
 
+def tuck_arms(par):
+    command = "rosrun baxter_tools tuck_arms.py -" + par
+    subprocess.call(command, shell=True)
+
+def signal_handler(sig, frame):
+    tuck_arms("t")
+
+def stop():
+    path = os.path.join(pkg_path, "resources/records/open.csv")
+    map_file(path)
+    tuck_arms("t")
 
 if __name__ == '__main__':
     GesturesNode()
