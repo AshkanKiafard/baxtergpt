@@ -3,6 +3,7 @@
   <node pkg="baxtergpt" type="server.py" name="server_node" output ="screen"></node>
   <node pkg="baxtergpt" type="gestures_node.py" name="gesture_node" output ="screen"></node>
   <node pkg="baxtergpt" type="screen_node.py" name="screen_node" output ="screen"></node>
+  <node pkg="baxtergpt" type="image_sender.py" name="image_sender" output ="screen"></node>
 
   
 </launch>

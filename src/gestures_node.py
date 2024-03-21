@@ -27,23 +27,28 @@ class GesturesNode(object):
 
         r = rospkg.RosPack()
         pkg_path = r.get_path('baxtergpt')
+        if "command" in self.data.keys():
+            if self.data["command"] == "start":
+                # untuck
+                command = "rosrun baxter_tools tuck_arms.py -u"
+                subprocess.call(command, shell=True)
 
-        if self.data["command"] == "start":
-            # untuck
-            command = "rosrun baxter_tools tuck_arms.py -u"
-            subprocess.call(command, shell=True)
+        # play a gesture if available
+        if "emotion" in self.data.keys():
+            if self.data["emotion"]:
+                path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
+                if os.path.exists(path):
+                    map_file(path)
+                else:
+                    path = os.path.join(pkg_path, "resources/records/wait.csv")
+                    map_file(path)
 
-        path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
-        if os.path.exists(path):
-            map_file(path)
-        else:
-            path = os.path.join(pkg_path, "resources/records/wait.csv")
-            map_file(path)
-
-        if self.data["command"] == "stop":
-            # tuck
-            command = "rosrun baxter_tools tuck_arms.py -t"
-            subprocess.call(command, shell=True)
+        # stop after playing the gesture
+        if "command" in self.data.keys():
+            if self.data["command"] == "stop":
+                # tuck
+                command = "rosrun baxter_tools tuck_arms.py -t"
+                subprocess.call(command, shell=True)
 
 
 def try_float(x):

@@ -52,7 +52,7 @@ class ScreenNode:
         img = cv2.imread(os.path.join(self._pkg_path, "resources/images/" + filename))
         # img = cv2.resize(img, (1024, 600))
         imgmsg = cv_bridge.CvBridge().cv2_to_imgmsg(img, encoding="8UC3")
-        rospy.loginfo("Image published to Baxter screen!")
+        # rospy.loginfo("Image published to Baxter screen!")
         self._publisher.publish(imgmsg)
 
 

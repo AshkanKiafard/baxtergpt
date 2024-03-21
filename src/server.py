@@ -26,6 +26,10 @@ class ServerNode:
         self.server_socket.listen(1)
         rospy.loginfo("Server listening on %s:%s", str(self.host), str(self.port))
 
+        self.client_socket = None
+        rospy.Subscriber("image_to_client", String, self.send_to_client)
+
+
     def start(self):
         """
         accept clients, starts receiving messages and publishes the received _data
@@ -33,6 +37,7 @@ class ServerNode:
 
         while not rospy.is_shutdown():
             client_socket, client_address = self.server_socket.accept()
+            self.client_socket = client_socket
             rospy.loginfo("Connected to client: %s", str(client_address))
              
             while not rospy.is_shutdown():
@@ -49,15 +54,23 @@ class ServerNode:
         rospy.loginfo("Server socket closed")
         self.server_socket.close()
 
+    def send_to_client(self, data):
+        if self.client_socket is not None:
+            rospy.loginfo("Sending the image to the client...")
+            # make payload for the socket
+            message = (str(len(data.data))).encode().ljust(16) + data.data
+            self.client_socket.sendall(message)
+
 
 if __name__ == "__main__":
     PORT = 12345
-    IP = "141.51.131.144"
+    IP = "141.51.131.147"
 
     server = ServerNode(IP, PORT)
 
     try:
         server.start()
+        rospy.spin()
     except rospy.ROSInterruptException:
         server.close()
     
