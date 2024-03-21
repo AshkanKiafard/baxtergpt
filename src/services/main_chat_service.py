@@ -82,7 +82,7 @@ class MainService:
                     if command == "stop":
                         self._audio_service.stop_recording()
                         answer = "I'm so happy that I had this chance to have this chat with you! Have a nice day! Goodbye!"
-                        emotion = "greeting"
+                        emotion = "goodbye"
                         self._should_end = True
 
                     elif command == "repeat":
