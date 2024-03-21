@@ -13,6 +13,7 @@ import sys
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
+emotions = {'neutral':2}
 
 class GesturesNode(object):
     def __init__(self):
@@ -36,6 +37,9 @@ class GesturesNode(object):
         if os.path.exists(path):
             map_file(path)
         else:
+            if self.data["emotion"] in emotions:
+                # TODO fill up the emotion dictionary in order to play more animations for each emotion
+                pass
             path = os.path.join(pkg_path, "resources/records/wait.csv")
             map_file(path)
 
