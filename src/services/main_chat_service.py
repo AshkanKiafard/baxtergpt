@@ -66,7 +66,7 @@ class MainService:
                 self._send_response_to_app(True, "Translating your speech...")
                 user_input = att_serv.audio_to_text(self._input_file_path)
 
-                if not user_input or len(user_input) < 3:
+                if not user_input or len(user_input) < 2:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
                     command = "out_of_scope"
@@ -81,8 +81,8 @@ class MainService:
 
                     if command == "stop":
                         self._audio_service.stop_recording()
-                        answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
-                        emotion = "sad"
+                        answer = "I'm so happy that I had this chance to have this chat with you! Have a nice day! Goodbye!"
+                        emotion = "greeting"
                         self._should_end = True
 
                     elif command == "repeat":
