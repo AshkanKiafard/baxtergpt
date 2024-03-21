@@ -5,8 +5,8 @@
 import ollama
 import re
 
-emotions = ['happy', 'sad', 'angry', 'confused']
-init_prompt = f"As a red robot named Baxter, respond naturally as if you were a human. Please keep your answers short. Start your answer by expressing your current emotion in brackets, like '[emotion] your response here.' You should only choose one of the following emotions: {emotions}. Do not choose any motion other than the ones provided."
+emotions = ['happy', 'sad', 'neutral', 'angry', 'confused']
+init_prompt = f"As a red robot named Baxter, respond naturally as if you were a human. Please keep your answers short. Start your answer by expressing your current emotion in brackets, like '[emotion] your response here.' You should only choose one of the following emotions: {emotions}. Do not choose any emotion other than the ones provided."
 messages = [{'role': 'system', 'content': init_prompt}]
 
 def stream_respond(req):
@@ -53,7 +53,7 @@ def get_respond(req, context):
 
     emotion = re.search('\\[(.+?)\\]', answer)
     if emotion is not None:
-        emotion = emotion.group(1).lower()
+        emotion = emotion.group(1).lower().strip()
         if emotion not in emotions:
             emotion = "neutral"
     else:
