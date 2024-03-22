@@ -1,0 +1,20 @@
+Protocol from 22.03.2024
+Participants: Kristina, Zhixin, Omar, Kristian, Ashkan
+Protocol writer: Ashkan
+
+Progress so far:
+Baxter has different arm animations depending on emotion.
+Baxter can show emotions in his face.
+
+Next steps:
+Make conversation faster (Ashkan)
+Finetune arms scripts for more animations (Ashkan)
+Move head (Ashkan)
+Record more arm animations (Kristian and Ashkan)
+Draw more faces for Baxter (Kristian)
+Fix bugs in client (Kristian)
+Integrate Image Analysis with Baxter Camera (Omar)
+Make server better and fix bugs (Omar)
+
+Next meeting
+05.04. 1pm in Zoom.
