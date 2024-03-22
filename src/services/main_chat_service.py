@@ -12,6 +12,7 @@ class MainService:
     _output_win: DialogueWindow
     _offline_mode: bool
     _should_end: bool
+    _should_receive_image: bool
 
     _input_file_path = '../../resources/input/prompt_audio.wav'
     _output_file_path = '../../resources/output/baxter_audio'
@@ -42,6 +43,7 @@ class MainService:
         message = None
 
         self._should_end = False
+        self._should_receive_image = False
 
         # Un-tuck Baxter
         if not self._offline_mode:
@@ -54,9 +56,25 @@ class MainService:
                 break
 
             if not previous_command:
-                answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
+                answer = "Hi, i am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
                 command = "out_of_scope"
+
+            elif self._should_receive_image:
+                # get the image
+                while True:
+                    chunk = self._connection_socket.recv(4096)
+
+                    if 'end' in str(chunk):
+                        image_data += chunk[:-3]
+                        break
+                    else:
+                        image_data += chunk
+
+                answer = rep_serv.describe_the_image(bytes_image=image_data)
+                emotion = "happy"
+                self._should_receive_image = False
+
             else:
                 self._send_response_to_app(True, "Recording your voice...")
                 self._audio_service.record()
@@ -88,6 +106,11 @@ class MainService:
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
                         emotion = "confused"
+
+                    elif command == "describe_image":
+                        answer = "Okay, let me have a look!"
+                        emotion = "happy"
+                        self._should_receive_image = True
 
                     # command == "out_of_scope"
                     else:
