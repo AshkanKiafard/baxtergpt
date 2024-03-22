@@ -11,6 +11,7 @@ import subprocess
 import signal
 import sys
 import random
+from time import sleep
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
@@ -37,7 +38,10 @@ class GesturesNode(object):
         if "emotion" in self.data:
             if self.data["emotion"]:
                 emotion = str(self.data["emotion"])
-                play_animation(emotion, self.data["audio_duration"])
+		duration = 1
+		if self.data["audio_duration"]:
+		     duration = int(self.data["audio_duration"])
+                play_animation(emotion, duration, True)
                 if self.data["command"] == "stop":
                     stop()
 
@@ -49,16 +53,16 @@ def try_float(x):
         return None
 
 
-def play_animation(emotion, duration):
+def play_animation(emotion, duration, wait):
     path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
     if os.path.exists(path):
-        map_file(path, duration)
+        map_file(path, duration, wait)
     else:
         if emotion in emotions.keys():
             num = random.randint(1, emotions[emotion])
-            play_animation(emotion + str(num), duration)
+            play_animation(emotion + str(num), duration, wait)
         else:
-            play_animation("wait", duration)
+            play_animation("wait", 1, wait)
 
 
 def clean_line(line, names):
@@ -83,7 +87,7 @@ def clean_line(line, names):
     return (command, left_command, right_command, line)
 
 
-def map_file(path, duration):
+def map_file(path, duration, wait):
     left = baxter_interface.Limb('left')
     right = baxter_interface.Limb('right')
     grip_left = baxter_interface.Gripper('left', CHECK_VERSION)
@@ -106,10 +110,11 @@ def map_file(path, duration):
         lines = f.readlines()
     keys = lines[0].rstrip().split(',')
 
-    i = 0
+    i = 1
     start_time = rospy.get_time()
-    for values in lines[1:]:
-        i += 1
+    while i < len(lines):
+	values = lines[i]
+	i += 2000/duration
 
         cmd, lcmd, rcmd, values = clean_line(values, keys)
         # command this set of commands until the next frame
@@ -127,9 +132,8 @@ def map_file(path, duration):
             if ('right_gripper' in cmd and
                     grip_right.type() != 'custom'):
                 grip_right.command_position(cmd['right_gripper'])
-            # TODO change parameters
-            rate.sleep(duration/(len(keys)))
-
+    if wait:
+    	play_animation("wait", 1, False)
     return True
 
 
@@ -144,7 +148,7 @@ def signal_handler(sig, frame):
 
 def stop():
     path = os.path.join(pkg_path, "resources/records/open.csv")
-    map_file(path)
+    map_file(path, 1)
     tuck_arms("t")
 
 

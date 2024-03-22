@@ -20,7 +20,7 @@ class ImageSender:
     def __init__(self):
         rospy.init_node('image_sender', anonymous=True)
 
-        setup_cameras()
+        # setup_cameras()
 
         rospy.Subscriber("socket_data", String, self.listen_for_command)
         self.publisher = rospy.Publisher('image_to_client', String, queue_size=10)
