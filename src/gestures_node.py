@@ -10,6 +10,7 @@ import json
 import subprocess
 import signal
 import sys
+import random
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
@@ -32,16 +33,14 @@ class GesturesNode(object):
         @param data: payload
         """
         self.data = json.loads(data.data)
-
-        path = os.path.join(pkg_path, "resources/records/" + self.data["emotion"] + ".csv")
-        if os.path.exists(path):
-            map_file(path)
+        emotion = str(self.data["emotion"])
+        play_animation(emotion)
         else:
-            if self.data["emotion"] in emotions:
-                # TODO fill up the emotion dictionary in order to play more animations for each emotion
-                pass
-            path = os.path.join(pkg_path, "resources/records/wait.csv")
-            map_file(path)
+            if emotion in emotions.keys():
+                num = random.randint(1, emotions[emotion])
+                play_animation(emotion+str(num))
+            else:
+                play_animation("wait")
 
         if self.data["command"] == "stop":
             stop()
@@ -52,6 +51,10 @@ def try_float(x):
     except ValueError:
         return None
 
+def play_animation(emotion):
+    path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
+    if os.path.exists(path):
+        map_file(path)
 
 def clean_line(line, names):
     """
