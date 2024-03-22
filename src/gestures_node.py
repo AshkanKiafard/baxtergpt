@@ -35,13 +35,6 @@ class GesturesNode(object):
         self.data = json.loads(data.data)
         emotion = str(self.data["emotion"])
         play_animation(emotion)
-        else:
-            if emotion in emotions.keys():
-                num = random.randint(1, emotions[emotion])
-                play_animation(emotion+str(num))
-            else:
-                play_animation("wait")
-
         if self.data["command"] == "stop":
             stop()
 
@@ -55,6 +48,12 @@ def play_animation(emotion):
     path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
     if os.path.exists(path):
         map_file(path)
+    else:
+    	if emotion in emotions.keys():
+	    num = random.randint(1, emotions[emotion])
+	    play_animation(emotion+str(num))
+    	else:
+	    play_animation("wait")
 
 def clean_line(line, names):
     """

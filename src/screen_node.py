@@ -1,22 +1,22 @@
 #!/usr/bin/env python
 
-from std_msgs.msg import String
+import json
 import rospy
 import rospkg
 import os
 import cv2
+import random
 import cv_bridge
+from std_msgs.msg import String
 from sensor_msgs.msg import Range, Image
-import json
 from time import sleep
 
+"""
+Node for sending images to Baxter's screen.
+"""
 
 class ScreenNode:
-    _PLAYTIME = 63
-    _FRAME_DURATION = 0.1
-    """
-    Node for sending images and animations to Baxter screen.
-    """
+
     def __init__(self):
         rospy.init_node('screen_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
@@ -30,16 +30,23 @@ class ScreenNode:
 
     def callback(self, data):
         """
-        Calls back when a message is received
+        Calls back when a message is received.
 
         @param data: payload
         """
         self._data = json.loads(data.data)
 
-        if "emotion" in self._data.keys():
-            for i in range(self._PLAYTIME):
-                self._publish_image("/anim/wait_"+str(i+1)+".png")
-                sleep(self._FRAME_DURATION)
+	if "audio_duration" in self._data.keys() and "emotion" in self._data.keys():
+		playtime = int(self._data["audio_duration"])
+		keyframes = [random.randint(1, 6) for x in range(playtime * 24)]
+		frame_duration = 24/(playtime*60)
+		print(keyframes, len(keyframes))
+		for frame in keyframes:
+			self._publish_image("/talk_frames/frame_" + str(frame) + ".png")
+			if frame == 4:
+				sleep(0.1)
+			else:
+				sleep(frame_duration)
         else:
             rospy.logwarn("Data does not contain emotion info!")
 
@@ -50,9 +57,7 @@ class ScreenNode:
         @param filename: image file name
         """
         img = cv2.imread(os.path.join(self._pkg_path, "resources/images/" + filename))
-        # img = cv2.resize(img, (1024, 600))
         imgmsg = cv_bridge.CvBridge().cv2_to_imgmsg(img, encoding="8UC3")
-        # rospy.loginfo("Image published to Baxter screen!")
         self._publisher.publish(imgmsg)
 
 
