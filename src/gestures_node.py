@@ -37,7 +37,7 @@ class GesturesNode(object):
         if "emotion" in self.data:
             if self.data["emotion"]:
                 emotion = str(self.data["emotion"])
-                play_animation(emotion)
+                play_animation(emotion, self.data["audio_duration"])
                 if self.data["command"] == "stop":
                     stop()
 
@@ -49,16 +49,16 @@ def try_float(x):
         return None
 
 
-def play_animation(emotion):
+def play_animation(emotion, duration):
     path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
     if os.path.exists(path):
-        map_file(path)
+        map_file(path, duration)
     else:
         if emotion in emotions.keys():
             num = random.randint(1, emotions[emotion])
-            play_animation(emotion + str(num))
+            play_animation(emotion + str(num), duration)
         else:
-            play_animation("wait")
+            play_animation("wait", duration)
 
 
 def clean_line(line, names):
@@ -83,7 +83,7 @@ def clean_line(line, names):
     return (command, left_command, right_command, line)
 
 
-def map_file(path):
+def map_file(path, duration):
     left = baxter_interface.Limb('left')
     right = baxter_interface.Limb('right')
     grip_left = baxter_interface.Gripper('left', CHECK_VERSION)
@@ -128,7 +128,7 @@ def map_file(path):
                     grip_right.type() != 'custom'):
                 grip_right.command_position(cmd['right_gripper'])
             # TODO change parameters
-            rate.sleep()
+            rate.sleep(duration/(len(keys)))
 
     return True
 
