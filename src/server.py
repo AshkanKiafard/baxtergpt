@@ -19,16 +19,17 @@ class ServerNode:
         
         self.host = host
         self.port = port
+        self.client_socket = None
+
         rospy.init_node('server_node', anonymous=True)
+
         self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.publisher = rospy.Publisher('socket_data', String, queue_size=10)
         self.server_socket.bind((self.host, self.port))
         self.server_socket.listen(1)
         rospy.loginfo("Server listening on %s:%s", str(self.host), str(self.port))
 
-        self.client_socket = None
         rospy.Subscriber("image_to_client", String, self.send_to_client)
-
 
     def start(self):
         """
@@ -48,13 +49,23 @@ class ServerNode:
                 rospy.loginfo("Received _data from client: %s", data.decode())
                 self.publisher.publish(data.decode())
 
-            client_socket.close()
+            self.client_socket.close()
+            self.server_socket.close()
 
     def close(self):
-        rospy.loginfo("Server socket closed")
+        """
+        closes the server
+        """
+        rospy.loginfo("Server closed!")
+        self.client_socket.close()
         self.server_socket.close()
 
     def send_to_client(self, data):
+        """
+        sends an image to the client
+
+        :param data: image data
+        """
         if self.client_socket is not None:
             rospy.loginfo("Sending the image to the client...")
             # make payload for the socket
@@ -63,8 +74,9 @@ class ServerNode:
 
 
 if __name__ == "__main__":
-    PORT = 12345
-    IP = "141.51.131.147"
+    # get the required parameters from the launch file
+    PORT = rospy.get_param("port")
+    IP = rospy.get_param("ip")
 
     server = ServerNode(IP, PORT)
 
