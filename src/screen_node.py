@@ -15,6 +15,7 @@ from time import sleep
 Node for sending images to Baxter's screen.
 """
 
+
 class ScreenNode:
 
     def __init__(self):
@@ -36,17 +37,17 @@ class ScreenNode:
         """
         self._data = json.loads(data.data)
 
-	if "audio_duration" in self._data.keys() and "emotion" in self._data.keys():
-		playtime = int(self._data["audio_duration"])
-		keyframes = [random.randint(1, 6) for x in range(playtime * 24)]
-		frame_duration = 24/(playtime*60)
-		print(keyframes, len(keyframes))
-		for frame in keyframes:
-			self._publish_image("/talk_frames/frame_" + str(frame) + ".png")
-			if frame == 4:
-				sleep(0.1)
-			else:
-				sleep(frame_duration)
+        if "audio_duration" in self._data.keys() and "emotion" in self._data.keys():
+            playtime = int(self._data["audio_duration"])
+            keyframes = [random.randint(1, 6) for x in range(playtime * 24)]
+            frame_duration = 24 / (playtime * 60)
+            print(keyframes, len(keyframes))
+            for frame in keyframes:
+                self._publish_image("/talk_frames/frame_" + str(frame) + ".png")
+                if frame == 4:
+                    sleep(0.1)
+                else:
+                    sleep(frame_duration)
         else:
             rospy.logwarn("Data does not contain emotion info!")
 

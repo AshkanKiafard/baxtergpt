@@ -5,6 +5,7 @@ from std_msgs.msg import String
 import gestures_node as gn
 import socket
 
+
 class ServerNode:
     """
     Server for receiving instructions sent from the client to baxter 
@@ -29,7 +30,7 @@ class ServerNode:
         self.server_socket.listen(1)
         rospy.loginfo("Server listening on %s:%s", str(self.host), str(self.port))
 
-        rospy.Subscriber("image_to_client", String, self.send_to_client)
+        self.sub = rospy.Subscriber("image_to_client", String, self.send_to_client)
 
     def start(self):
         """
@@ -66,11 +67,10 @@ class ServerNode:
 
         :param data: image data
         """
-        if self.client_socket is not None:
-            rospy.loginfo("Sending the image to the client...")
-            # make payload for the socket
-            message = (str(len(data.data))).encode().ljust(16) + data.data
-            self.client_socket.sendall(message)
+        self.client_socket.sendall(data.data)
+        self.client_socket.sendall(b'end')
+
+        rospy.loginfo("Sent the image to the client...")
 
 
 if __name__ == "__main__":
