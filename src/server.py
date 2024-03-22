@@ -64,7 +64,7 @@ class ServerNode:
 
 if __name__ == "__main__":
     PORT = 12345
-    IP = "141.51.131.147"
+    IP = "141.51.131.144"
 
     server = ServerNode(IP, PORT)
 

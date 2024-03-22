@@ -119,6 +119,7 @@ def map_file(path):
             if ('right_gripper' in cmd and
                 grip_right.type() != 'custom'):
                 grip_right.command_position(cmd['right_gripper'])
+	    # TODO change parameters
             rate.sleep()
 
     return True
