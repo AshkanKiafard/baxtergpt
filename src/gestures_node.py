@@ -53,16 +53,17 @@ def try_float(x):
         return None
 
 
-def play_animation(emotion, duration, wait):
+def play_animation(emotion, duration):
     path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
+    should_wait = False if emotion.lower() == "wait" else True
     if os.path.exists(path):
-        map_file(path, duration, wait)
+        map_file(path, duration, should_wait)
     else:
         if emotion in emotions.keys():
             num = random.randint(1, emotions[emotion])
-            play_animation(emotion + str(num), duration, wait)
+            play_animation(emotion + str(num), duration, True)
         else:
-            play_animation("wait", 1, wait)
+            play_animation("wait", 1, False)
 
 
 def clean_line(line, names):
@@ -87,7 +88,7 @@ def clean_line(line, names):
     return (command, left_command, right_command, line)
 
 
-def map_file(path, duration, wait):
+def map_file(path, duration, should_wait):
     left = baxter_interface.Limb('left')
     right = baxter_interface.Limb('right')
     grip_left = baxter_interface.Gripper('left', CHECK_VERSION)
@@ -132,8 +133,8 @@ def map_file(path, duration, wait):
             if ('right_gripper' in cmd and
                     grip_right.type() != 'custom'):
                 grip_right.command_position(cmd['right_gripper'])
-    if wait:
-    	play_animation("wait", 1, False)
+    if should_wait:
+    	play_animation("wait", 1)
     return True
 
 
