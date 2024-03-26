@@ -12,6 +12,7 @@ import signal
 import sys
 import random
 from time import sleep
+import pandas as pd
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
@@ -20,122 +21,99 @@ emotions = {'neutral': 2}
 
 class GesturesNode(object):
     def __init__(self):
-        # untuck
+        # un-tuck
         tuck_arms("u")
         signal.signal(signal.SIGINT, signal_handler)
+
         rospy.init_node('gestures_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
 
         self.data = {}
+        # gripper and limb data
+        self.dataframe = pd.DataFrame()
+        self.left_limb = baxter_interface.Limb("left")
+        self.right_limb = baxter_interface.Limb("right")
+        self.left_gripper = baxter_interface.Gripper("left")
+        self.right_gripper = baxter_interface.Gripper("right")
+
+        if self.left_gripper.error():
+            self.left_gripper.reset()
+        if self.right_gripper.error():
+            self.right_gripper.reset()
+        if (not self.left_gripper.calibrated() and
+                self.left_gripper.type() != 'custom'):
+            self.left_gripper.calibrate()
+        if (not self.right_gripper.calibrated() and
+                self.right_gripper.type() != 'custom'):
+            self.right_gripper.calibrate()
+
         rospy.spin()
 
     def callback(self, data):
         """
-        call back function when socket _data are received
-        @param data: payload
+        callback function when socket_data are received
+
+        :param data: json data
         """
         self.data = json.loads(data.data)
-        if "emotion" in self.data:
-            if self.data["emotion"]:
-                emotion = str(self.data["emotion"])
-		duration = 1
-		if self.data["audio_duration"]:
-		     duration = int(self.data["audio_duration"])
-                play_animation(emotion, duration, True)
-                if self.data["command"] == "stop":
-                    stop()
 
+        emotion = "wait"
+        if self.data["emotion"]:
+            emotion = self.data["emotion"]
 
-def try_float(x):
-    try:
-        return float(x)
-    except ValueError:
-        return None
+        audio_duration = 2
+        if self.data["audio_duration"]:
+            audio_duration = self.data["audio_duration"]
 
+        path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
+        if os.path.exists(path):
+            self.read_and_preprocess_dataframe(path, audio_duration)
 
-def play_animation(emotion, duration, wait):
-    path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
-    if os.path.exists(path):
-        map_file(path, duration, wait)
-    else:
-        if emotion in emotions.keys():
-            num = random.randint(1, emotions[emotion])
-            play_animation(emotion + str(num), duration, wait)
-        else:
-            play_animation("wait", 1, wait)
+        if self.data["command"] == "stop":
+            # path = os.path.join(pkg_path, "resources/records/open.csv")
+            # todo
+            tuck_arms("t")
 
+    def read_and_preprocess_dataframe(self, filepath, audio_duration):
+        """
+        reads the csv table using a pandas.dataframe and preprocesses the table to match the time
 
-def clean_line(line, names):
-    """
-    Cleans a single line of recorded joint positions
+        :param filepath: path to the csv file
+        :param audio_duration: audio file duration in seconds
+        """
+        self.dataframe = pd.read_csv(filepath)
+        # cut dataframe up to audio duration
+        if audio_duration < self.dataframe["time"].values[-1]:
+            if audio_duration in self.dataframe["time"].values:
+                index = self.dataframe.index[self.dataframe["time"] == audio_duration].tolist()[0]
+                self.dataframe = self.dataframe.iloc[:index]
+        # repeat the gesture as long as audio duration
+        elif audio_duration > self.dataframe["time"].values[-1]:
+            pass
 
-    @param line: the line described in a list to process
-    @param names: joint name keys
-    """
-    # convert the line of strings to a float or None
-    line = [try_float(x) for x in line.rstrip().split(',')]
-    # zip the values with the joint names
-    combined = zip(names[1:], line[1:])
-    # take out any tuples that have a none value
-    cleaned = [x for x in combined if x[1] is not None]
-    # convert it to a dictionary with only valid commands
-    command = dict(cleaned)
-    left_command = dict((key, command[key]) for key in command.keys()
-                        if key[:-2] == 'left_')
-    right_command = dict((key, command[key]) for key in command.keys()
-                         if key[:-2] == 'right_')
-    return (command, left_command, right_command, line)
+        self.run()
 
+    def run(self):
+        """
+        Runs the gestures using the table joint positions
+        """
+        start_time = rospy.get_time()
+        left = self.dataframe[["left_s0", "left_s1", "left_e0", "left_e1", "left_w0", "left_w1", "left_w2"]]
+        right = self.dataframe[["right_s0", "right_s1", "right_e0", "right_e1", "right_w0", "right_w1", "right_w2"]]
 
-def map_file(path, duration, wait):
-    left = baxter_interface.Limb('left')
-    right = baxter_interface.Limb('right')
-    grip_left = baxter_interface.Gripper('left', CHECK_VERSION)
-    grip_right = baxter_interface.Gripper('right', CHECK_VERSION)
-    rate = rospy.Rate(100)
+        for index, row in self.dataframe.iterrows():
+            while (rospy.get_time() - start_time) < row["time"]:
+                left_limb_positions = left.iloc[index].to_dict()
+                right_limb_positions = right.iloc[index].to_dict()
 
-    if grip_left.error():
-        grip_left.reset()
-    if grip_right.error():
-        grip_right.reset()
-    if (not grip_left.calibrated() and
-            grip_left.type() != 'custom'):
-        grip_left.calibrate()
-    if (not grip_right.calibrated() and
-            grip_right.type() != 'custom'):
-        grip_right.calibrate()
+                self.left_limb.set_joint_positions(left_limb_positions)
+                self.right_limb.set_joint_positions(right_limb_positions)
+                self.left_gripper.command_position(row['left_gripper'])
+                self.right_gripper.command_position(row['right_gripper'])
 
-    print("Playing: %s" % (path,))
-    with open(path, 'r') as f:
-        lines = f.readlines()
-    keys = lines[0].rstrip().split(',')
-
-    i = 1
-    start_time = rospy.get_time()
-    while i < len(lines):
-	values = lines[i]
-	i += 2000/duration
-
-        cmd, lcmd, rcmd, values = clean_line(values, keys)
-        # command this set of commands until the next frame
-        while (rospy.get_time() - start_time) < values[0]:
-            if rospy.is_shutdown():
-                print("\n Aborting - ROS shutdown")
-                return False
-            if len(lcmd):
-                left.set_joint_positions(lcmd)
-            if len(rcmd):
-                right.set_joint_positions(rcmd)
-            if ('left_gripper' in cmd and
-                    grip_left.type() != 'custom'):
-                grip_left.command_position(cmd['left_gripper'])
-            if ('right_gripper' in cmd and
-                    grip_right.type() != 'custom'):
-                grip_right.command_position(cmd['right_gripper'])
-    if wait:
-    	play_animation("wait", 1, False)
-    return True
-
+                if rospy.is_shutdown():
+                    print("\n Aborting - ROS shutdown")
+                    break
 
 def tuck_arms(par):
     command = "rosrun baxter_tools tuck_arms.py -" + par
@@ -146,15 +124,10 @@ def signal_handler(sig, frame):
     tuck_arms("t")
 
 
-def stop():
-    path = os.path.join(pkg_path, "resources/records/open.csv")
-    map_file(path, 1)
-    tuck_arms("t")
-
 
 if __name__ == '__main__':
-    GesturesNode()
-    print("Getting robot state... ")
+    node = GesturesNode()
+
     rs = baxter_interface.RobotEnable(CHECK_VERSION)
     init_state = rs.state().enabled
 
@@ -170,3 +143,11 @@ if __name__ == '__main__':
 
     print("Enabling robot... ")
     rs.enable()
+
+    r = rospkg.RosPack()
+    pkg_path = r.get_path('baxtergpt')
+
+    path = os.path.join(pkg_path, "resources/records/sad.csv")
+    node.read_and_preprocess_dataframe(path)
+
+    node.run()
