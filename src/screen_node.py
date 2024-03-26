@@ -45,7 +45,7 @@ class ScreenNode:
 	    if emotion in self._framerecords.keys():
 		animation = self._framerecords[emotion]
 		for frame in animation:
-			 self._publish_image("/frames/" + emotion + "_" + + str(frame) + ".png")
+			 self._publish_image("/frames/" + emotion + "_" + str(frame) + ".png")
 			 sleep(self._FRAMERATE)
 
         else:
