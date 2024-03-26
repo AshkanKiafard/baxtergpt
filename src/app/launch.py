@@ -1,5 +1,6 @@
 import threading
 import json
+import sys
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import StringVar, BooleanVar, ttk
@@ -111,8 +112,6 @@ tk.Label(entries_frame, text="Input device: ").place(x=0, y=50)
 output_device_box = ttk.Combobox(entries_frame, textvariable=chosen_device, values=devices, width=len(devices[0]))
 output_device_box.place(x=80, y=50)
 
-
-
 # Connect button
 def connect():
     save_json()
@@ -147,4 +146,13 @@ def start():
     load_json()
     root.mainloop()
 
-start()
+if __name__ == "__main__":
+    args = sys.argv
+    output = filter(args, "-input=" in arg or "-inpd=" in arg)
+    output_device_box.current(int(output[0][-1]))
+    if "-offline" in args or "-o" in args:
+        offline_button.set(True)
+    if "-nogui" in args or "-ng" in args:
+        connect()
+    else:
+        start()
