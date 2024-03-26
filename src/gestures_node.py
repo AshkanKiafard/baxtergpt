@@ -41,7 +41,7 @@ class GesturesNode(object):
 		duration = 1
 		if self.data["audio_duration"]:
 		     duration = int(self.data["audio_duration"])
-                play_animation(emotion, duration, True)
+                play_animation(emotion, duration)
                 if self.data["command"] == "stop":
                     stop()
 
