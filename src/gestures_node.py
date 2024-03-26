@@ -114,8 +114,8 @@ def map_file(path, duration, should_wait):
     i = 1
     start_time = rospy.get_time()
     while i < len(lines):
-	values = lines[i]
-	i += 2000/duration
+        values = lines[i]
+        i += 2000/duration
 
         cmd, lcmd, rcmd, values = clean_line(values, keys)
         # command this set of commands until the next frame
