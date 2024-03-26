@@ -142,6 +142,10 @@ def tuck_arms(par):
     command = "rosrun baxter_tools tuck_arms.py -" + par
     subprocess.call(command, shell=True)
 
+def turn_head(par):
+    command = "rosrun baxter_examples head_wobbler.py -" + par
+    subprocess.call(command, shell=True)
+
 
 def signal_handler(sig, frame):
     tuck_arms("t")
