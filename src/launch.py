@@ -6,9 +6,9 @@ import sys
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import StringVar, BooleanVar, ttk
-from src.services.audio_service import AudioService
-from src.services.main_chat_service import MainService
-from chat import DialogueWindow
+from services.audio_service import AudioService
+from services.main_chat_service import MainService
+from app.chat import DialogueWindow
 
 def get_connection_ip():
     return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
@@ -25,11 +25,11 @@ def save_json():
                        "port": get_port(),
                        "device": output_device_box.current()})
 
-    with open("data.json", "w") as json_f:
+    with open("app/data.json", "w") as json_f:
         json.dump(data, json_f)
 
 def load_json():
-    with open("data.json") as json_f:
+    with open("app/data.json") as json_f:
         data = json.loads(json.load(json_f))
         ip_entry_string = str(data["ip_entry"]).split('.')
         connect_to_string = str(data["connect_to_entry"]).split('.')
@@ -48,7 +48,7 @@ def load_json():
 
 root = tk.Tk()
 root.title("Baxconnect")
-icon = tk.PhotoImage(file="logo.png")
+icon = tk.PhotoImage(file="app/logo.png")
 root.iconphoto(True, icon)
 root.wm_resizable(width=False, height=False)
 
@@ -150,10 +150,14 @@ def start():
 
 if __name__ == "__main__":
     args = sys.argv
-    output = filter(args, "-input=" in arg or "-inpd=" in arg)
-    output_device_box.current(int(output[0][-1]))
+    output = [x for x in args if "-input" in x]
+    if len(output) > 0:
+        device = int(output[0][-1])
+    else:
+        device = 0
+    output_device_box.current(device)
     if "-offline" in args or "-o" in args:
-        offline_button.set(True)
+        offline_var.set(True)
     if "-nogui" in args or "-ng" in args:
         connect()
     else:

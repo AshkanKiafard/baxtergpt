@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 
-from src.services import response_service as rep_serv
-from src.services import text_to_audio_service as tta_serv
-from src.services import audio_to_text_service as att_serv
-from src.services.audio_service import AudioService
-from src.services.input_classifier import InputClassifier
-from src.app.chat import DialogueWindow
+from services import response_service as rep_serv
+from services import text_to_audio_service as tta_serv
+from services import audio_to_text_service as att_serv
+from services.audio_service import AudioService
+from services.input_classifier import InputClassifier
+from app.chat import DialogueWindow
 import asyncio, socket, json
 
 class MainService:
@@ -16,8 +16,8 @@ class MainService:
     _should_end: bool
     _should_receive_image: bool
 
-    _input_file_path = '../../resources/input/prompt_audio.wav'
-    _output_file_path = '../../resources/output/baxter_audio'
+    _input_file_path = '../resources/input/prompt_audio.wav'
+    _output_file_path = '../resources/output/baxter_audio'
 
     def __init__(self, audio_service: AudioService, output_win: DialogueWindow, offline_mode: bool = False):
         self._offline_mode = offline_mode
