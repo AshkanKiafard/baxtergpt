@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 import os
 from rasa.core.agent import Agent
 from rasa.model import get_latest_model

@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 import random
 import tkinter as tk
 from tkinter import StringVar

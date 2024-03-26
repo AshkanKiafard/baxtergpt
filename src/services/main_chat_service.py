@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 from src.services import response_service as rep_serv
 from src.services import text_to_audio_service as tta_serv
 from src.services import audio_to_text_service as att_serv
