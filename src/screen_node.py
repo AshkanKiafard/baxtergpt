@@ -15,16 +15,19 @@ from time import sleep
 Node for sending images to Baxter's screen.
 """
 
-
 class ScreenNode:
 
     def __init__(self):
         rospy.init_node('screen_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
         rospack = rospkg.RosPack()
-
+	
+	self._FRAMERATE = 0.1
         self._pkg_path = rospack.get_path('baxtergpt')
         self._publisher = rospy.Publisher("/robot/xdisplay", Image, latch=True, queue_size=10)
+	with open(self._pkg_path + "/resources/images/framerecords/emotions.json", "r") as json_f:
+		self._framerecords = json.load(json_f)
+		print("Successfully loaded emotions")
         self._data = {}
 
         rospy.spin()
@@ -38,22 +41,19 @@ class ScreenNode:
         self._data = json.loads(data.data)
 
         if "audio_duration" in self._data.keys() and "emotion" in self._data.keys():
-            playtime = int(self._data["audio_duration"])
-            keyframes = [random.randint(1, 6) for x in range(playtime * 24)]
-            frame_duration = 24 / (playtime * 60)
-            print(keyframes, len(keyframes))
-            for frame in keyframes:
-                self._publish_image("/talk_frames/frame_" + str(frame) + ".png")
-                if frame == 4:
-                    sleep(0.1)
-                else:
-                    sleep(frame_duration)
+	    emotion = self._data["emotion"]
+	    if emotion in self._framerecords.keys():
+		animation = self._framerecords[emotion]
+		for frame in animation:
+			 self._publish_image("/frames/" + emotion + "_" + + str(frame) + ".png")
+			 sleep(self._FRAMERATE)
+
         else:
             rospy.logwarn("Data does not contain emotion info!")
 
     def _publish_image(self, filename):
         """
-        Publishes a single image to baxter screen.
+        Publishes a single image to Baxter's screen.
 
         @param filename: image file name
         """
