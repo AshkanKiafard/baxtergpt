@@ -13,6 +13,7 @@ import sys
 import random
 from time import sleep
 import pandas as pd
+import random
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
@@ -21,8 +22,6 @@ emotions = {'neutral': 2}
 
 class GesturesNode(object):
     def __init__(self):
-        # un-tuck
-        tuck_arms("u")
         signal.signal(signal.SIGINT, signal_handler)
 
         rospy.init_node('gestures_node', anonymous=True)
@@ -67,31 +66,60 @@ class GesturesNode(object):
 
         path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
         if os.path.exists(path):
-            self.read_and_preprocess_dataframe(path, audio_duration)
+            self.read_csv_file(path)
+            self.preprocess_dataframe_and_run(audio_duration)
+        else:
+            num = random.randint(1, 2)
+            print(num)
+            path = os.path.join(pkg_path, "resources/records/neutral" + str(num) + ".csv")
+            if os.path.exists(path):
+                self.read_csv_file(path)
+                self.preprocess_dataframe_and_run(audio_duration)
+
+        # go to wait after each emotion
+        path = os.path.join(pkg_path, "resources/records/wait.csv")
+        self.read_csv_file(path)
+        self.preprocess_dataframe_and_run(1)
 
         if self.data["command"] == "stop":
-            # path = os.path.join(pkg_path, "resources/records/open.csv")
-            # todo
+            path = os.path.join(pkg_path, "resources/records/goodbye.csv")
+            if os.path.exists(path):
+                self.read_csv_file(path)
+                self.preprocess_dataframe_and_run(14)
             tuck_arms("t")
 
-    def read_and_preprocess_dataframe(self, filepath, audio_duration):
+    def preprocess_dataframe_and_run(self, audio_duration):
         """
-        reads the csv table using a pandas.dataframe and preprocesses the table to match the time
+        Preprocesses the table to match the time
 
-        :param filepath: path to the csv file
         :param audio_duration: audio file duration in seconds
         """
-        self.dataframe = pd.read_csv(filepath)
-        # cut dataframe up to audio duration
-        if audio_duration < self.dataframe["time"].values[-1]:
-            if audio_duration in self.dataframe["time"].values:
-                index = self.dataframe.index[self.dataframe["time"] == audio_duration].tolist()[0]
-                self.dataframe = self.dataframe.iloc[:index]
-        # repeat the gesture as long as audio duration
-        elif audio_duration > self.dataframe["time"].values[-1]:
-            pass
+        self.dataframe["time"] = self.dataframe["time"].round(decimals=2)
+        audio_duration = round(audio_duration, 1)
 
-        self.run()
+        if audio_duration > 0:
+            # cut dataframe up to audio duration
+            if audio_duration < self.dataframe["time"].values[-1]:
+                if audio_duration in self.dataframe["time"].values:
+                    index = self.dataframe.index[self.dataframe["time"] == audio_duration].tolist()[0]
+                    self.dataframe = self.dataframe.iloc[:index]
+                    self.run()
+
+            # repeat the gesture as long as audio duration
+            else:
+                gesture_length = self.dataframe["time"].values[-1]
+                audio_duration = audio_duration - gesture_length
+                self.run()
+                # recursive run for the rest of the time
+                self.preprocess_dataframe_and_run(audio_duration)
+
+    def read_csv_file(self, filepath):
+        """
+        Reads the csv table using a pandas.dataframe
+
+        :param filepath: path the csv file
+        """
+        self.dataframe = pd.read_csv(filepath)
 
     def run(self):
         """
@@ -115,6 +143,7 @@ class GesturesNode(object):
                     print("\n Aborting - ROS shutdown")
                     break
 
+
 def tuck_arms(par):
     command = "rosrun baxter_tools tuck_arms.py -" + par
     subprocess.call(command, shell=True)
@@ -122,7 +151,6 @@ def tuck_arms(par):
 
 def signal_handler(sig, frame):
     tuck_arms("t")
-
 
 
 if __name__ == '__main__':
@@ -143,11 +171,3 @@ if __name__ == '__main__':
 
     print("Enabling robot... ")
     rs.enable()
-
-    r = rospkg.RosPack()
-    pkg_path = r.get_path('baxtergpt')
-
-    path = os.path.join(pkg_path, "resources/records/sad.csv")
-    node.read_and_preprocess_dataframe(path)
-
-    node.run()

@@ -1,5 +1,5 @@
 <launch>
-  <param name="ip" value="141.51.131.144" type="string"/>
+  <param name="ip" value="141.51.131.147" type="string"/>
   <param name="port" value="12345" type="int"/>
   <node pkg="baxtergpt" type="server.py" name="server_node" output ="screen"></node>
   <node pkg="baxtergpt" type="gestures_node.py" name="gesture_node" output ="screen"></node>
