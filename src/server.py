@@ -4,7 +4,7 @@ import rospy
 from std_msgs.msg import String
 import gestures_node as gn
 import socket
-
+import subprocess
 
 class ServerNode:
     """
@@ -39,6 +39,8 @@ class ServerNode:
 
         while not rospy.is_shutdown():
             client_socket, client_address = self.server_socket.accept()
+            #client_socket.settimeout(600)
+            subprocess.call("rosrun baxter_tools tuck_arms.py -u", shell=True)
             self.client_socket = client_socket
             rospy.loginfo("Connected to client: %s", str(client_address))
              

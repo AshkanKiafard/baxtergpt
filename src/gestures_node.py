@@ -13,6 +13,7 @@ import sys
 import random
 from time import sleep
 import pandas as pd
+import random
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
@@ -21,8 +22,6 @@ emotions = {'neutral': 2}
 
 class GesturesNode(object):
     def __init__(self):
-        # un-tuck
-        tuck_arms("u")
         signal.signal(signal.SIGINT, signal_handler)
 
         rospy.init_node('gestures_node', anonymous=True)
@@ -69,6 +68,18 @@ class GesturesNode(object):
         if os.path.exists(path):
             self.read_csv_file(path)
             self.preprocess_dataframe_and_run(audio_duration)
+        else:
+            num = random.randint(1, 2)
+            print(num)
+            path = os.path.join(pkg_path, "resources/records/neutral" + str(num) + ".csv")
+            if os.path.exists(path):
+                self.read_csv_file(path)
+                self.preprocess_dataframe_and_run(audio_duration)
+
+        # go to wait after each emotion
+        path = os.path.join(pkg_path, "resources/records/wait.csv")
+        self.read_csv_file(path)
+        self.preprocess_dataframe_and_run(1)
 
         if self.data["command"] == "stop":
             path = os.path.join(pkg_path, "resources/records/goodbye.csv")
