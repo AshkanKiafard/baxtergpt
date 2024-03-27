@@ -28,7 +28,7 @@ class ScreenNode:
 	with open(self._pkg_path + "/resources/images/framerecords/emotions.json", "r") as json_f:
 		self._framerecords = json.load(json_f)
 		print("Successfully loaded emotions")
-        self._data = {}
+        self._data = {"emotion": "happy", "audio_duration": 16.0}
 
         rospy.spin()
 
@@ -45,7 +45,7 @@ class ScreenNode:
 	    if emotion in self._framerecords.keys():
 		animation = self._framerecords[emotion]
 		for frame in animation:
-			 self._publish_image("/frames/" + emotion + "_" + + str(frame) + ".png")
+			 self._publish_image("/frames/" + emotion + "_" + str(frame) + ".png")
 			 sleep(self._FRAMERATE)
 
         else:
