@@ -1,3 +1,22 @@
 {
-	"happy": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 0, 0, 0, 0]
+	"happy": [
+		{"frame": 0, "duration": 0.6},
+		{"frame": 1, "duration": 0.6},
+		{"frame": 0, "duration": 0.6},
+		{"frame": 2, "duration": 0.2},
+		{"frame": 1, "duration": 0.2},
+		{"frame": 0, "duration": 0.6},
+		{"frame": 1, "duration": 0.6},
+		{"frame": 2, "duration": 0.2},
+		{"frame": 1, "duration": 0.3},
+		{"frame": 2, "duration": 0.2},
+		{"frame": 1, "duration": 0.3},
+		{"frame": 0, "duration": 0.4}
+	],
+	"sad": [
+		{"frame": 0, "duration": 0.3}
+	],
+	"angry": [
+		{"frame": 0, "duration": 0.3}
+	]
 }
