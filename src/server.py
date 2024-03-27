@@ -50,9 +50,6 @@ class ServerNode:
                 rospy.loginfo("Received _data from client: %s", data.decode())
                 self.publisher.publish(data.decode())
 
-            self.client_socket.close()
-            self.server_socket.close()
-
     def close(self):
         """
         closes the server
