@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-import rospy
 import os
 import subprocess
 import rospy
