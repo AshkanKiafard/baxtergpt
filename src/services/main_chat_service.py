@@ -1,10 +1,13 @@
+#!/usr/bin/python3
+
 from src.services import response_service as rep_serv
 from src.services import text_to_audio_service as tta_serv
 from src.services import audio_to_text_service as att_serv
 from src.services.audio_service import AudioService
 from src.services.input_classifier import InputClassifier
-from src.app.chat import DialogueWindow
+from src.app.ui_chat_window import DialogueWindow
 import asyncio, socket, json
+
 
 class MainService:
     _connection_socket: socket
@@ -12,9 +15,10 @@ class MainService:
     _output_win: DialogueWindow
     _offline_mode: bool
     _should_end: bool
+    _should_receive_image: bool
 
-    _input_file_path = '../../resources/input/prompt_audio.wav'
-    _output_file_path = '../../resources/output/baxter_audio'
+    _input_file_path = '../resources/input/prompt_audio.wav'
+    _output_file_path = '../resources/output/baxter_audio'
 
     def __init__(self, audio_service: AudioService, output_win: DialogueWindow, offline_mode: bool = False):
         self._offline_mode = offline_mode
@@ -29,7 +33,7 @@ class MainService:
             try:
                 self._connection_socket.connect((host, port))
             except Exception as e:
-                self._send_response_to_app(False,"Connection failed. Please restart!")
+                self._send_response_to_app(False, "Connection failed. Please restart!")
                 raise e
 
             self._send_response_to_app(True, "Connection successful!")
@@ -37,26 +41,45 @@ class MainService:
     async def _mainloop(self):
         classifier = InputClassifier()
         context = None
+        command = None
+        image_data = b""
         previous_answer = None
         previous_command = None
-        message = None
 
         self._should_end = False
-
-        # Un-tuck Baxter
-        if not self._offline_mode:
-            message = json.dumps({"emotion": None, "command": "start", "audio_duration": None})
-            self._connection_socket.sendall(bytes(message, 'utf-8'))
+        self._should_receive_image = False
 
         while True:
             if self._should_end:
+                if not self._offline_mode:
+                    self._connection_socket.close()
                 self._send_response_to_app(False, "Dialogue finished. Please restart!")
                 break
 
             if not previous_command:
-                answer = "Hi I am Baxter! I'm glad to see some friendly faces! What is your name?"
+                answer = "Hi, i am Baxter! I'm glad to see some friendly faces! What is your name?"
                 emotion = "greeting"
                 command = "out_of_scope"
+
+            elif not self._offline_mode and self._should_receive_image:
+                # Receive the image from server
+                self._send_response_to_app(True, "Baxter is analyzing the image...")
+                while True:
+                    chunk = self._connection_socket.recv(4096)
+
+                    if 'end' in str(chunk):
+                        image_data += chunk[:-3]
+                        break
+                    else:
+                        image_data += chunk
+
+                answer = rep_serv.describe_the_image(bytes_image=image_data)
+                emotion = "happy"
+                self._should_receive_image = False
+                message = {"emotion": None, "command": None, "audio_duration": None}
+                message = json.dumps(message)
+                self._connection_socket.sendall(bytes(message, 'utf-8'))
+
             else:
                 self._send_response_to_app(True, "Recording your voice...")
                 self._audio_service.record()
@@ -66,7 +89,7 @@ class MainService:
                 self._send_response_to_app(True, "Translating your speech...")
                 user_input = att_serv.audio_to_text(self._input_file_path)
 
-                if not user_input or len(user_input) < 3:
+                if not user_input or len(user_input) < 2:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
                     command = "out_of_scope"
@@ -80,22 +103,25 @@ class MainService:
                     command = await classifier.classify(user_input)
 
                     if command == "stop":
-
                         self._audio_service.stop_recording()
-                        answer = "Goodbye! If you ever need assistance or just want to chat again, feel free to reach out."
-                        emotion = "sad"
+                        answer = "I'm so happy that I had this chance to have this chat with you! Have a nice day! Goodbye!"
+                        emotion = "goodbye"
                         self._should_end = True
 
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
                         emotion = "confused"
 
-                    # command == "out_of_scope"
+                    elif command == "describe_image":
+                        answer = "Okay, let me have a look!"
+                        emotion = "happy"
+                        self._should_receive_image = True
+
                     else:
                         self._send_response_to_app(True, "Getting a response from Baxter...")
                         answer, emotion, context = rep_serv.get_respond(user_input, context)
 
-            # generate audio file from response with tta_serv
+            # Generate audio file from response with tta_serv
             self._send_response_to_app(True, "Creating Baxter's voice line...")
             tta_serv.save_text_to_speech(answer, self._output_file_path)
 
@@ -107,7 +133,7 @@ class MainService:
                 message = json.dumps(message)
                 self._connection_socket.sendall(bytes(message, 'utf-8'))
 
-            # play audio file with audio_service
+            # Play audio file with audio_service
             self._send_response_to_app(True, "Playing Baxter's answer...")
             self._audio_service.play(self._output_file_path + ".wav")
 
@@ -116,10 +142,7 @@ class MainService:
 
     def _send_response_to_app(self, resp_type: bool, line: str):
         try:
-            if resp_type:
-                self._output_win.set_response(line)
-            else:
-                self._output_win.raise_error(line)
+            self._output_win.set_response(line) if resp_type else self._output_win.raise_error(line)
         except:
             self._should_end = True
 

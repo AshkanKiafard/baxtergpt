@@ -1,11 +1,16 @@
+#!/usr/bin/python3
+
 import random
 import tkinter as tk
+import threading
 from tkinter import StringVar
 from tkinter.scrolledtext import ScrolledText
+from services.audio_service import AudioService
 
 class DialogueWindow:
     _root: tk.Tk
     _chat_textbox: tk.Text
+    _connect_button = tk.Button
     _response_var: StringVar
     _response_label: tk.Label
     _splashtext = ["Body of steel with a heart of gold", "He never misses!", "Your best chat buddy",
@@ -13,22 +18,28 @@ class DialogueWindow:
                    "A very intelligent robot", "Likes conversations", "Don't ask him about politics",
                    "He's never sad!", "Knows lots of campfire stories", "Just like the Red Hood!"]
 
-    def __init__(self, onclose_func):
+    def __init__(self, audio_service: AudioService, offline_mode: bool, ip: str, port: int,
+                 connect_button=tk.Button):
         self._root = tk.Tk()
         self._root.title("Baxter: " + self._splashtext[random.randint(0, len(self._splashtext)-1)])
-        self._root.protocol("WM_DELETE_WINDOW", onclose_func)
+        self._connect_button = connect_button
+        self._root.protocol("WM_DELETE_WINDOW", self._destroy)
         self._root.wm_resizable(width=False, height=False)
 
         chat_frame = tk.LabelFrame(self._root, text="Chat")
         chat_frame.pack(side="left")
-        self._chat_textbox = ScrolledText(chat_frame, height=10, width=50, wrap=tk.WORD, state="disabled", autoseparators=True)
+        self._chat_textbox = ScrolledText(chat_frame, height=10, width=50, wrap=tk.WORD,
+                                          state="disabled", autoseparators=True)
         self._chat_textbox.tag_config('baxter', foreground="blue")
         self._chat_textbox.tag_config('you', foreground="red")
         self._chat_textbox.grid(row=0, column=0)
         self._response_var = StringVar(chat_frame, value="Waking up Baxter, please wait...")
         self._response_label = tk.Label(chat_frame, textvariable=self._response_var)
         self._response_label.grid(row=1, column=0)
-    def mainloop(self):
+
+        chat_thread = threading.Thread(target=self._chat_threading,
+                                             args=(audio_service, offline_mode, ip, port, ), daemon=True)
+        chat_thread.start()
         self._root.mainloop()
 
     def set_response(self, response: str):
@@ -48,5 +59,20 @@ class DialogueWindow:
         self._chat_textbox.configure(state="disabled")
         self._chat_textbox.see(tk.END)
 
-    def destroy(self):
+    @staticmethod
+    def is_active():
+        return True
+
+    def _chat_threading(self, audio_service: AudioService, offline_mode: bool, ip: str, port: int):
+        from services.main_chat_service import MainService
+        main_serv = MainService(audio_service=audio_service, offline_mode=offline_mode, output_win=self)
+        main_serv.connect(ip, port)
+        main_serv.run_async()
+
+    def _destroy(self):
+        try:
+            self._connect_button.configure(state="normal", text="Connect")
+        except:
+            pass
+
         self._root.destroy()

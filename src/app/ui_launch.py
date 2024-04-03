@@ -1,10 +1,11 @@
-import threading
+#!/usr/bin/python3
+
+import os.path
 import json
 import tkinter as tk
 from tkinter import StringVar, BooleanVar, ttk
-from src.services.audio_service import AudioService
-from src.services.main_chat_service import MainService
-from chat import DialogueWindow
+from services.audio_service import AudioService
+from app.ui_chat_window import DialogueWindow
 
 def get_connection_ip():
     return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
@@ -13,48 +14,43 @@ def get_user_ip():
     return f"{ip_entry_var1.get()}.{ip_entry_var2.get()}.{ip_entry_var3.get()}.{ip_entry_var4.get()}"
 
 def get_port():
-    return f"{port_entry_var.get()}"
+    return int(port_entry_var.get())
 
 def save_json():
-    data = json.dumps({"ip_entry": get_user_ip(),
-                       "connect_to_entry": get_connection_ip(),
-                       "port": get_port(),
-                       "device": output_device_box.current(),
-                       "offline": offline_var.get()})
+    data = {"ip_entry": get_user_ip(), "connect_to_entry": get_connection_ip(),
+            "port": get_port(), "device": output_device_box.current()}
 
-    with open("data.json", "w") as json_f:
-        json.dump(data, json_f)
+    with open("../src/app/data/connection_data.json", "w") as json_f:
+        json.dump(data, json_f, indent="\t")
 
 def load_json():
-    with open("data.json") as json_f:
-        data = json.loads(json.load(json_f))
-        ip_entry_string = str(data["ip_entry"]).split('.')
-        connect_to_string = str(data["connect_to_entry"]).split('.')
-        ip_entry_var1.set(ip_entry_string[0])
-        ip_entry_var2.set(ip_entry_string[1])
-        ip_entry_var3.set(ip_entry_string[2])
-        ip_entry_var4.set(ip_entry_string[3])
+    if os.path.exists("../src/app/data/connection_data.json"):
+        with open("../src/app/data/connection_data.json") as json_f:
+            data = json.load(json_f)
+            ip_entry_string = str(data["ip_entry"]).split('.')
+            connect_to_string = str(data["connect_to_entry"]).split('.')
+            ip_entry_var1.set(ip_entry_string[0])
+            ip_entry_var2.set(ip_entry_string[1])
+            ip_entry_var3.set(ip_entry_string[2])
+            ip_entry_var4.set(ip_entry_string[3])
 
-        connect_to_var1.set(connect_to_string[0])
-        connect_to_var2.set(connect_to_string[1])
-        connect_to_var3.set(connect_to_string[2])
-        connect_to_var4.set(connect_to_string[3])
+            connect_to_var1.set(connect_to_string[0])
+            connect_to_var2.set(connect_to_string[1])
+            connect_to_var3.set(connect_to_string[2])
+            connect_to_var4.set(connect_to_string[3])
 
-        port_entry_var.set(data["port"])
-        output_device_box.current(data["device"])
-
-        offline_var.set(data["offline"])
+            port_entry_var.set(data["port"])
+            output_device_box.current(data["device"])
 
 root = tk.Tk()
 root.title("Baxconnect")
-icon = tk.PhotoImage(file="logo.png")
+icon = tk.PhotoImage(file="../src/app/img/logo.png")
 root.iconphoto(True, icon)
 root.wm_resizable(width=False, height=False)
 
 audio_serv = AudioService(recording_method="auto")
 devices = audio_serv.get_recording_devices()
 chosen_device = StringVar(value=devices[0])
-dialogue_win: DialogueWindow
 
 entries_frame = tk.LabelFrame(root, text="Connection Settings", width=325, height=100, padx=10, pady=3)
 entries_frame.pack(padx=5, pady=0)
@@ -113,23 +109,13 @@ tk.Label(entries_frame, text="Input device: ").place(x=0, y=50)
 output_device_box = ttk.Combobox(entries_frame, textvariable=chosen_device, values=devices, width=len(devices[0]))
 output_device_box.place(x=80, y=50)
 
-
-
 # Connect button
 def connect():
     save_json()
     audio_serv.set_recording_device(output_device_box.current())
     connect_button.configure(state="disabled", text="Running")
-    global dialogue_win
-    dialogue_win = DialogueWindow(onclose_func=on_dialogue_closing)
-    chat_thread = threading.Thread(target=_chat_threading, args=(dialogue_win,), daemon=True)
-    chat_thread.start()
-    dialogue_win.mainloop()
-
-def on_dialogue_closing():
-    global dialogue_win
-    connect_button.configure(state="normal", text="Connect")
-    dialogue_win.destroy()
+    DialogueWindow(audio_service=audio_serv, offline_mode=offline_var.get(), ip=get_connection_ip(),
+                                  port=get_port(), connect_button=connect_button)
 
 connect_button = tk.Button(connect_button_frame, text="Connect", command=connect)
 
@@ -138,15 +124,7 @@ offline_checkbutton = tk.Checkbutton(connect_button_frame, text="Offline Mode", 
 connect_button.grid(row=0, column=0)
 offline_checkbutton.grid(row=0, column=1, padx=10)
 
-def _chat_threading(dialogue_win):
-    main_serv = MainService(audio_service=audio_serv, offline_mode=offline_var.get(), output_win=dialogue_win)
-    main_serv.connect(get_connection_ip(), int(get_port()))
-    main_serv.run_async()
-
-
 # Initializing the application
 def start():
     load_json()
     root.mainloop()
-
-start()

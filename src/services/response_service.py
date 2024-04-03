@@ -79,9 +79,9 @@ def describe_the_image(bytes_image=None, path=None):
         messages=[
             {
                 'role': 'user',
-                'content': 'describe the image',
+                'content': 'describe the image in short sentence',
                 'images': [image]
             }
         ]
     )
-    return res['message']['content']
+    return get_respond("Rephrase this text as if you are seeing it with your eyes and not as an image. Answer in short sentence: "+res['message']['content'], context=None)[0]
