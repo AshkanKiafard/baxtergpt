@@ -1,9 +1,6 @@
-#!/usr/bin/python3
-
 from pvrecorder import PvRecorder
 from time import sleep
-import simpleaudio as sa
-import wave, struct, threading, contextlib
+import wave, struct, threading, contextlib, json, simpleaudio as sa
 
 class AudioService:
     """
@@ -17,8 +14,8 @@ class AudioService:
     """
     _CHANNELS: int = 2
     _FRAME_LENGTH: int = 512
-    _SILENCE_THRESHOLD = 25
-    _NOISE_THRESHOLD = 30
+    _SILENCE_THRESHOLD: int
+    _NOISE_THRESHOLD: int
 
     _device_index: int = 0
     _path: str = "output.wav"
@@ -31,6 +28,11 @@ class AudioService:
         self.set_recording_method(recording_method)
         self.set_automatic_save(automatic_saving)
         self._is_recording.set()
+
+        with open("../resources/data/settings.json") as file:
+            data = json.load(file)
+            self._SILENCE_THRESHOLD = data["audio"]["silence_threshold"]
+            self._NOISE_THRESHOLD = data["audio"]["noise_threshold"]
        
 
     def set_recording_method(self, recording_method: str):
@@ -76,12 +78,10 @@ class AudioService:
         dots = ""
         dots_wait = 0
         if self._recording_method == "auto":
-            #print("\nAwaiting sound", end=" ")
             while len(list(filter(self._is_in_range, output))) < 100:
                 output = recorder.read()
 
                 if dots_wait == 15:
-                    #print("\rAwaiting sound" + dots, end=" ")
                     dots_wait = 0
                     dots += "."
 
@@ -89,8 +89,6 @@ class AudioService:
                         dots = ""
                 dots_wait += 1
 
-
-        #print("\r◉ Recording", end="")
         silent: int = 0
         while self._is_recording.is_set() and silent < self._SILENCE_THRESHOLD:
             output = recorder.read()
@@ -102,7 +100,6 @@ class AudioService:
             self._frames += output
 
             if dots_wait == 15:
-                #print("\r◉ Recording" + dots, end=" ")
                 dots_wait = 0
                 dots += "."
 
@@ -110,7 +107,6 @@ class AudioService:
                     dots = ""
             dots_wait += 1
 
-        #print("\r◼ Recording finished")
         recorder.stop()
 
     def _is_in_range(self, var: int) -> bool:
@@ -123,7 +119,6 @@ class AudioService:
 
         :param path: path to the wav file to play 
         """
-        #print("Playing " + path)
         wav = sa.WaveObject.from_wave_file(path)
         player = wav.play()
         player.wait_done()
@@ -158,7 +153,6 @@ class AudioService:
             wv.setparams((1, 2, 16000, self._FRAME_LENGTH, "NONE", "NONE"))
             wv.writeframes(struct.pack("h" * len(self._frames), *self._frames))
             wv.close()
-        #print(f"Recording saved to \"{self._path}\"")
 
     def stop_recording_with_user_input(self):
         """
@@ -206,7 +200,6 @@ class AudioService:
             recording_thread.join()
         elif time != 0:
             sleep(time)
-            #print("\rRecording paused")
             self.pause_record()
 
     def play(self, path: str = _path):
@@ -228,13 +221,3 @@ class AudioService:
         """
         with contextlib.closing(wave.open(path, 'r')) as f:
             return f.getnframes() / float(f.getframerate())
-
-
-if __name__ == "__main__":
-    path = "../resources/audio/input/prompt_audio.wav"
-    audioserv = AudioService(recording_method="auto")
-    audioserv.set_output_path(path)
-    audioserv.set_recording_device(3)
-    audioserv.record()
-    audioserv.save_recording()
-    #print(audioserv.get_duration(path))

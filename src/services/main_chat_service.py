@@ -1,13 +1,8 @@
-#!/usr/bin/python3
-
-from src.services import response_service as rep_serv
-from src.services import text_to_audio_service as tta_serv
-from src.services import audio_to_text_service as att_serv
-from src.services.audio_service import AudioService
-from src.services.input_classifier import InputClassifier
-from src.app.ui_chat_window import DialogueWindow
-import asyncio, socket, json
-
+from services import response_service as rep_serv, text_to_audio_service as tta_serv, audio_to_text_service as att_serv
+from services.audio_service import AudioService
+from services.input_classifier import InputClassifier
+from app.ui_chat_window import DialogueWindow
+import asyncio, socket, json, warnings, random
 
 class MainService:
     _connection_socket: socket
@@ -16,15 +11,21 @@ class MainService:
     _offline_mode: bool
     _should_end: bool
     _should_receive_image: bool
+    _prescribed: dict
 
     _input_file_path = '../resources/input/prompt_audio.wav'
     _output_file_path = '../resources/output/baxter_audio'
+    _prescribed_file_path = '../resources/data/prescribed.json'
 
     def __init__(self, audio_service: AudioService, output_win: DialogueWindow, offline_mode: bool = False):
+        warnings.filterwarnings("ignore")
+
         self._offline_mode = offline_mode
         self._output_win = output_win
         self._audio_service = audio_service
         self._audio_service.set_output_path(self._input_file_path)
+        with open(self._prescribed_file_path) as file:
+            self._prescribed = json.load(file)
 
     def connect(self, host, port):
         if not self._offline_mode:
@@ -45,6 +46,8 @@ class MainService:
         image_data = b""
         previous_answer = None
         previous_command = None
+        greeting_lines = self._prescribed["greeting"]
+        exit_lines = self._prescribed["exit"]
 
         self._should_end = False
         self._should_receive_image = False
@@ -57,7 +60,7 @@ class MainService:
                 break
 
             if not previous_command:
-                answer = "Hi, i am Baxter! I'm glad to see some friendly faces! What is your name?"
+                answer = greeting_lines[random.randint(0, len(greeting_lines)-1)]
                 emotion = "greeting"
                 command = "out_of_scope"
 
@@ -104,7 +107,7 @@ class MainService:
 
                     if command == "stop":
                         self._audio_service.stop_recording()
-                        answer = "I'm so happy that I had this chance to have this chat with you! Have a nice day! Goodbye!"
+                        answer = exit_lines[random.randint(0, len(exit_lines)-1)]
                         emotion = "goodbye"
                         self._should_end = True
 

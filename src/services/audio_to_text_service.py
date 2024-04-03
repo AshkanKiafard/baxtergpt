@@ -1,5 +1,3 @@
-#!/usr/bin/python3
-
 # transcribes audio to text and asks Baxter for a response
 
 import whisper

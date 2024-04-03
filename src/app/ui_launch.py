@@ -1,8 +1,4 @@
-#!/usr/bin/python3
-
-import os.path
-import json
-import tkinter as tk
+import os.path, json, tkinter as tk
 from tkinter import StringVar, BooleanVar, ttk
 from services.audio_service import AudioService
 from app.ui_chat_window import DialogueWindow
