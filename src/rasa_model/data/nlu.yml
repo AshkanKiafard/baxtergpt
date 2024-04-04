@@ -3,7 +3,7 @@ version: "3.1"
 nlu:
 - intent: stop
   examples: |
-    - cu
+    - see you
     - good bye
     - good night
     - bye
