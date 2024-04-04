@@ -35,7 +35,6 @@ class MainService:
                 self._connection_socket.connect((host, port))
             except Exception as e:
                 self._send_response_to_app(False, "Connection failed. Please restart!")
-                raise e
 
             self._send_response_to_app(True, "Connection successful!")
 
