@@ -60,12 +60,13 @@ def get_respond(req, context):
     emotion = re.search('\\[(.+?)\\]', answer)
     if emotion is not None:
         emotion = emotion.group(1).lower().strip()
+        orig_emotion = emotion
         if emotion not in emotions:
             emotion = "neutral"
     else:
         emotion = "neutral"
 
-    answer = answer.replace(f'[{emotion}]', '').strip()
+    answer = answer.replace(f'[{orig_emotion}]', '').strip()
 
     return answer, emotion, context
 
