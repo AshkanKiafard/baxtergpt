@@ -62,7 +62,7 @@ def get_respond(req, context):
         emotion = emotion.group(1).lower().strip()
         if emotion not in emotions:
             emotion = "neutral"
-    elif :
+    else:
         emotion = "neutral"
 
     answer = answer.replace(f'[{emotion}]', '').strip()
