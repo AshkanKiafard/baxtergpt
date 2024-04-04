@@ -79,13 +79,13 @@ class GesturesNode(object):
         # go to wait after each emotion
         path = os.path.join(pkg_path, "resources/records/wait.csv")
         self.read_csv_file(path)
-        self.preprocess_dataframe_and_run(1)
+        self.preprocess_dataframe_and_run(5)
 
         if self.data["command"] == "stop":
             path = os.path.join(pkg_path, "resources/records/goodbye.csv")
             if os.path.exists(path):
                 self.read_csv_file(path)
-                self.preprocess_dataframe_and_run(14)
+                self.preprocess_dataframe_and_run(10)
             tuck_arms("t")
 
     def preprocess_dataframe_and_run(self, audio_duration):

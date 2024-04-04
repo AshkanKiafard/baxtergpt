@@ -21,7 +21,7 @@ class HeadNode:
         self.head = baxter_interface.Head()
 	self.no_face = 0
         # Set up a subscriber, publisher and CvBridge object
-        self.pub = rospy.Publisher('face_detection', Image, queue_size=10)
+        # self.pub = rospy.Publisher('face_detection', Image, queue_size=10)
         self.sub = rospy.Subscriber("/cameras/head_camera/image", Image, self.callback)
         self.cvbridge = CvBridge()
 	self.set_neutral()
@@ -62,7 +62,7 @@ class HeadNode:
 		self.rot = 0
 	    	self.set_neutral()
         ros_image = self.cvbridge.cv2_to_imgmsg(cv_image, "8UC4")
-        self.pub.publish(ros_image)
+        # self.pub.publish(ros_image)
 
 if __name__ == "__main__":
     HeadNode()
