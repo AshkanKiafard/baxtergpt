@@ -17,7 +17,7 @@ import random
 
 r = rospkg.RosPack()
 pkg_path = r.get_path('baxtergpt')
-emotions = {'neutral': 2}
+emotions = {'neutral': 5}
 
 
 class GesturesNode(object):
@@ -55,21 +55,21 @@ class GesturesNode(object):
         :param data: json data
         """
         self.data = json.loads(data.data)
-
-        emotion = "wait"
-        if self.data["emotion"]:
+	
+	emotion = None
+        if self.data["emotion"] is not None:
             emotion = self.data["emotion"]
-
-        audio_duration = 2
-        if self.data["audio_duration"]:
+	
+	audio_duration = 2
+        if self.data["audio_duration"] != 0:
             audio_duration = self.data["audio_duration"]
 
-        path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
+        path = os.path.join(pkg_path, "resources/records/" + str(emotion) + ".csv")
         if os.path.exists(path):
             self.read_csv_file(path)
             self.preprocess_dataframe_and_run(audio_duration)
         else:
-            num = random.randint(1, 2)
+            num = random.randint(1, emotions["neutral"])
             print(num)
             path = os.path.join(pkg_path, "resources/records/neutral" + str(num) + ".csv")
             if os.path.exists(path):
@@ -77,9 +77,10 @@ class GesturesNode(object):
                 self.preprocess_dataframe_and_run(audio_duration)
 
         # go to wait after each emotion
-        path = os.path.join(pkg_path, "resources/records/wait.csv")
-        self.read_csv_file(path)
-        self.preprocess_dataframe_and_run(5)
+	if emotion is not None:
+		path = os.path.join(pkg_path, "resources/records/wait.csv")
+		self.read_csv_file(path)
+		self.preprocess_dataframe_and_run(5)
 
         if self.data["command"] == "stop":
             path = os.path.join(pkg_path, "resources/records/goodbye.csv")

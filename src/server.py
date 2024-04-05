@@ -25,7 +25,7 @@ class ServerNode:
         rospy.init_node('server_node', anonymous=True)
 
         self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.publisher = rospy.Publisher('socket_data', String, queue_size=10)
+        self.publisher = rospy.Publisher('socket_data', String, queue_size=20)
         self.server_socket.bind((self.host, self.port))
         self.server_socket.listen(1)
         rospy.loginfo("Server listening on %s:%s", str(self.host), str(self.port))
