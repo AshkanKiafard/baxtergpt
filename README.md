@@ -11,6 +11,8 @@ facial expressions to simulate a human-like behaviour during the conversation.
 ![Component Diagram](resources\img\component_diagram.png) <p>
 This image shows an overview of the project components. <p>
 
+<img src="resources\img\component_diagram.png" alt="Component Diagram" width="90%">
+
 ## Setup
 ### Server-side
 for more details checkout to the branch `ros_branch`:
