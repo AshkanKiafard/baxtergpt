@@ -7,7 +7,9 @@ Baxter operates on a wide range of emotions, combined with body gestures and
 facial expressions to simulate a human-like behaviour during the conversation.
 
 ## Overview
-![Component Diagram](resources\img\component_diagram.png) 
+
+![Component Diagram](resources\img\component_diagram.png) <p>
+This image shows an overview of the project components. <p>
 
 ## Setup
 ### Server-side
