@@ -6,8 +6,14 @@ simple answers and an image recognition model `llava` (both made by ollama team)
 Baxter operates on a wide range of emotions, combined with body gestures and
 facial expressions to simulate a human-like behaviour during the conversation.
 
+## Overview
+![Component Diagram](resources\img\component_diagram.png) 
+
 ## Setup
 ### Server-side
+for more details checkout to the branch `ros_branch`:
+> git checkout ros_branch
+
 ### Client-side
 
 ## Usage
