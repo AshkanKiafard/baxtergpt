@@ -65,6 +65,7 @@ def get_respond(req, context):
             emotion = "neutral"
     else:
         emotion = "neutral"
+        orig_emotion = emotion
 
     answer = answer.replace(f'[{orig_emotion}]', '').strip()
 

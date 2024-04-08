@@ -67,7 +67,7 @@ class MainService:
 
             elif not self._offline_mode and self._should_receive_image:
                 # Receive the image from server
-                self._send_to_server(face="image")
+                self._send_to_server(emotion="looking", face="image")
                 self._send_response_to_app(True, "Baxter is analyzing the image...")
                 while True:
                     chunk = self._connection_socket.recv(4096)
@@ -119,7 +119,7 @@ class MainService:
 
                     elif command == "describe_image":
                         answer = "Okay, let me have a look!"
-                        emotion = "happy"
+                        emotion = "looking"
                         self._should_receive_image = True
 
                     else:
