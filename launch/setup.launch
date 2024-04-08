@@ -4,7 +4,6 @@
   <node pkg="baxtergpt" type="server.py" name="server_node" output ="screen"></node>
   <node pkg="baxtergpt" type="gestures_node.py" name="gesture_node" output ="screen"></node>
   <node pkg="baxtergpt" type="screen_node.py" name="screen_node" output ="screen"></node>
-  <node pkg="baxtergpt" type="screenloop_node.py" name="screenloop_node" output ="screen"></node>
   <node pkg="baxtergpt" type="image_sender.py" name="image_sender" output ="screen"></node>
   <node pkg="baxtergpt" type="head_node.py" name="head_node" output ="screen"></node>
 </launch>
