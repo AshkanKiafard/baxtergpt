@@ -55,38 +55,33 @@ class GesturesNode(object):
         :param data: json data
         """
         self.data = json.loads(data.data)
-	
-	emotion = None
-        if self.data["emotion"] is not None:
+
+        emotion = "sigma female"
+        if self.data["emotion"]:
             emotion = self.data["emotion"]
-	
-	audio_duration = 2
-        if self.data["audio_duration"] != 0:
+
+        audio_duration = 2
+        if self.data["audio_duration"]:
             audio_duration = self.data["audio_duration"]
 
-        path = os.path.join(pkg_path, "resources/records/" + str(emotion) + ".csv")
+        path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
         if os.path.exists(path):
             self.read_csv_file(path)
             self.preprocess_dataframe_and_run(audio_duration)
-        else:
-            num = random.randint(1, emotions["neutral"])
-            print(num)
-            path = os.path.join(pkg_path, "resources/records/neutral" + str(num) + ".csv")
+        elif emotion in emotions:
+            num = random.randint(1, emotions[emotion])
+            path = os.path.join(pkg_path, "resources/records/" + emotion + str(num) + ".csv")
             if os.path.exists(path):
                 self.read_csv_file(path)
                 self.preprocess_dataframe_and_run(audio_duration)
 
         # go to wait after each emotion
-	if emotion is not None:
-		path = os.path.join(pkg_path, "resources/records/wait.csv")
-		self.read_csv_file(path)
-		self.preprocess_dataframe_and_run(5)
+	if emotion is not None and emotion != "goodbye":
+            path = os.path.join(pkg_path, "resources/records/wait.csv")
+            self.read_csv_file(path)
+            self.preprocess_dataframe_and_run(10)
 
         if self.data["command"] == "stop":
-            path = os.path.join(pkg_path, "resources/records/goodbye.csv")
-            if os.path.exists(path):
-                self.read_csv_file(path)
-                self.preprocess_dataframe_and_run(10)
             tuck_arms("t")
 
     def preprocess_dataframe_and_run(self, audio_duration):
