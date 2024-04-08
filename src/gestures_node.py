@@ -151,19 +151,3 @@ def signal_handler(sig, frame):
 
 if __name__ == '__main__':
     node = GesturesNode()
-
-    rs = baxter_interface.RobotEnable(CHECK_VERSION)
-    init_state = rs.state().enabled
-
-
-    def clean_shutdown():
-        print("\nExiting example...")
-        if not init_state:
-            print("Disabling robot...")
-            rs.disable()
-
-
-    rospy.on_shutdown(clean_shutdown)
-
-    print("Enabling robot... ")
-    rs.enable()

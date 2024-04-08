@@ -6,6 +6,7 @@ import rospkg
 import os
 import cv2
 import random
+import signal
 import cv_bridge
 from std_msgs.msg import String
 from sensor_msgs.msg import Range, Image
@@ -19,6 +20,7 @@ class ScreenNode:
     def __init__(self):
         rospy.init_node('screen_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
+	signal.signal(signal.SIGINT, self._signal_handler)
 	self._loop_publisher = rospy.Publisher("screenloop_state", String, queue_size=10)
         rospack = rospkg.RosPack()
 	
@@ -30,8 +32,9 @@ class ScreenNode:
 		json_f.close()
 
 	self._face = 'intro_outro'
+	self._loop = True
 
-	while not rospy.is_shutdown():
+	while self._loop:
 		self._play_loop(self._face)
 	
     def callback(self, data):
@@ -47,6 +50,11 @@ class ScreenNode:
 
 			self._publish_image(face + "_" + str(frame["frame"]) + ".png")
 			sleep(frame["duration"])
+
+    def _signal_handler(self, sig, frame):
+	self._loop = False
+	self._face = 'intro_outro'
+	self._play_loop('intro_outro')
 
     def _publish_image(self, filename):
         """

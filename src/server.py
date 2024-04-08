@@ -5,6 +5,7 @@ from std_msgs.msg import String
 import gestures_node as gn
 import socket
 import subprocess
+import signal
 
 class ServerNode:
     """
@@ -21,6 +22,9 @@ class ServerNode:
         self.host = host
         self.port = port
         self.client_socket = None
+	self.should_connect = True
+	
+	signal.signal(signal.SIGINT, self.signal_handler)
 
 	setup_cameras()
 
@@ -39,20 +43,20 @@ class ServerNode:
         accept clients, starts receiving messages and publishes the received _data
         """
 
-        while not rospy.is_shutdown():
-            client_socket, client_address = self.server_socket.accept()
-            client_socket.settimeout(6000)
-            subprocess.call("rosrun baxter_tools tuck_arms.py -u", shell=True)
-            self.client_socket = client_socket
-            rospy.loginfo("Connected to client: %s", str(client_address))
-             
-            while not rospy.is_shutdown():
-                data = client_socket.recv(1024)
-                if not data:
-                    break
+        while not rospy.is_shutdown() and self.should_connect:
+	    client_socket, client_address = self.server_socket.accept()
+	    client_socket.settimeout(6000)
+	    subprocess.call("rosrun baxter_tools tuck_arms.py -u", shell=True)
+	    self.client_socket = client_socket
+	    rospy.loginfo("Connected to client: %s", str(client_address))
+	     
+	    while not rospy.is_shutdown() and self.should_connect:
+	        data = client_socket.recv(1024)
+	        if not data:
+	            break
 
-                rospy.loginfo("Received _data from client: %s", data.decode())
-                self.publisher.publish(data.decode())
+	        rospy.loginfo("Received _data from client: %s", data.decode())
+	        self.publisher.publish(data.decode())
 
     def close(self):
         """
@@ -72,6 +76,10 @@ class ServerNode:
         self.client_socket.sendall(b'end')
 
         rospy.loginfo("Sent the image to the client...")
+
+    def signal_handler(self, sig, frame):
+	self.should_connect = False
+	self.close()
 
 def setup_cameras():
     """
