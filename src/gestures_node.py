@@ -76,7 +76,7 @@ class GesturesNode(object):
                 self.preprocess_dataframe_and_run(audio_duration)
 
         # go to wait after each emotion
-	if emotion is not None and emotion != "goodbye":
+	if emotion is not None and emotion != "goodbye" and emotion != "sigma female":
             path = os.path.join(pkg_path, "resources/records/wait.csv")
             self.read_csv_file(path)
             self.preprocess_dataframe_and_run(10)

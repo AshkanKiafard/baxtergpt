@@ -78,14 +78,20 @@ def setup_cameras():
     stops left hand camera and starts head camera
     """
     try:
-        # close the left hand camera
-        command = "rosrun baxter_tools camera_control.py -c left_hand_camera"
-        subprocess.call(command, shell=True)
-        # open head camera
-        command = "rosrun baxter_tools camera_control.py -o head_camera"
-        subprocess.call(command, shell=True)
+       close_camera("right_hand_camera")
+       open_camera("head_camera", "1920x1080")
     except:
 	pass
+
+def open_camera(camera, res):
+    cam = CameraController(camera)
+    cam.resolution = res
+    cam.open()
+
+
+def close_camera(camera):
+    cam = CameraController(camera)
+    cam.close()
 
 if __name__ == "__main__":
     # get the required parameters from the launch file

@@ -41,7 +41,7 @@ class ScreenNode:
 
     def _play_loop(self, face):
 	if face in self._framerecords.keys():
-		for frame in self._framerecords[loop_name]:
+		for frame in self._framerecords[face]:
 			if self._face is not face:
 				break
 

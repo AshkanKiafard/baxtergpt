@@ -45,7 +45,7 @@ class HeadNode:
         if len(faces) > 0:
 	    self.no_face = 0
             x, y, w, h = faces[-1]
-            cv2.rectangle(cv_image, (x, y), (x + w, y + h), (0, 255, 0), 4)
+            # cv2.rectangle(cv_image, (x, y), (x + w, y + h), (0, 255, 0), 4)
 	    to_turn = 0
 	    if x < 400:
 		to_turn = self.rot + 0.05
@@ -61,7 +61,7 @@ class HeadNode:
 	    if self.no_face > 50:
 		self.rot = 0
 	    	self.set_neutral()
-        ros_image = self.cvbridge.cv2_to_imgmsg(cv_image, "8UC4")
+        # ros_image = self.cvbridge.cv2_to_imgmsg(cv_image, "8UC4")
         # self.pub.publish(ros_image)
 
 if __name__ == "__main__":
