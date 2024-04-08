@@ -8,7 +8,8 @@ facial expressions to simulate a human-like behaviour during the conversation.
 
 ## Overview
 
-![Component Diagram](resources\img\component_diagram.png) <p>
+[![Component Diagram](resources/img/component_diagram.png)](#)
+<p>
 This image shows an overview of the project components. <p>
 
 ## Setup
