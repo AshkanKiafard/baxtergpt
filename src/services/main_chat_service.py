@@ -54,6 +54,8 @@ class MainService:
         while True:
             if self._should_end:
                 if not self._offline_mode:
+                    self._send_to_server(face="sleep")
+
                     self._connection_socket.close()
                 self._send_response_to_app(False, "Dialogue finished. Please restart!")
                 break
@@ -61,10 +63,11 @@ class MainService:
             if not previous_command:
                 answer = greeting_lines[random.randint(0, len(greeting_lines)-1)]
                 emotion = "greeting"
-                command = "out_of_scope"
+                command = "greeting"
 
             elif not self._offline_mode and self._should_receive_image:
                 # Receive the image from server
+                self._send_to_server(face="image")
                 self._send_response_to_app(True, "Baxter is analyzing the image...")
                 while True:
                     chunk = self._connection_socket.recv(4096)
@@ -74,20 +77,20 @@ class MainService:
                         break
                     else:
                         image_data += chunk
-
                 answer = rep_serv.describe_the_image(bytes_image=image_data)
                 emotion = "happy"
                 self._should_receive_image = False
-                message = {"emotion": None, "command": None, "audio_duration": None}
-                message = json.dumps(message)
-                self._connection_socket.sendall(bytes(message, 'utf-8'))
+
+                self._send_to_server(face="happy")
 
             else:
+                self._send_to_server(face="hear")
                 self._send_response_to_app(True, "Recording your voice...")
                 self._audio_service.record()
                 self._audio_service.save_recording()
 
                 # Convert audio to text with att_serv
+                self._send_to_server(face="wait")
                 self._send_response_to_app(True, "Translating your speech...")
                 user_input = att_serv.audio_to_text(self._input_file_path)
 
@@ -120,6 +123,7 @@ class MainService:
                         self._should_receive_image = True
 
                     else:
+                        self._send_to_server(face="think")
                         self._send_response_to_app(True, "Getting a response from Baxter...")
                         answer, emotion, context = rep_serv.get_respond(user_input, context)
 
@@ -129,11 +133,9 @@ class MainService:
 
             self._send_line_to_app(f"[Baxter] ({emotion}) ({command.replace('_', ' ')}) {answer}")
 
-            if not self._offline_mode:
-                duration = self._audio_service.get_duration(self._output_file_path + ".wav")
-                message = {"emotion": emotion, "command": command, "audio_duration": duration}
-                message = json.dumps(message)
-                self._connection_socket.sendall(bytes(message, 'utf-8'))
+            duration = self._audio_service.get_duration(self._output_file_path + ".wav")
+            self._send_to_server(emotion=emotion, command=command, duration=duration, face=emotion)
+
 
             # Play audio file with audio_service
             self._send_response_to_app(True, "Playing Baxter's answer...")
@@ -153,6 +155,11 @@ class MainService:
             self._output_win.add_dialogue_line(line)
         except:
             self._should_end = True
+
+    def _send_to_server(self, emotion=None, command=None, face=None, duration=0):
+        if not self._offline_mode:
+            self._connection_socket.sendall(bytes(
+                json.dumps({"emotion": emotion, "command": command, "audio_duration": duration, "face": face}), 'utf-8'))
 
     def run_async(self):
         asyncio.run(self._mainloop())

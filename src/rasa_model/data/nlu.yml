@@ -3,14 +3,16 @@ version: "3.1"
 nlu:
 - intent: stop
   examples: |
+<<<<<<< HEAD
+=======
     - see you
+>>>>>>> 126eac292426ee974346662b1314c402f39cd519
     - good bye
     - good night
     - bye
     - goodbye
     - have a nice day
     - bye bye
-    - see you later
     - stop
     - end the conversation
 
@@ -81,6 +83,7 @@ nlu:
     - wow
     - i am good
     - i am doing good
+    - you
 
 - intent: repeat
   examples: |
