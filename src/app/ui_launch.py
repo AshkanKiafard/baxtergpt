@@ -36,7 +36,8 @@ def load_json():
             connect_to_var4.set(connect_to_string[3])
 
             port_entry_var.set(data["port"])
-            output_device_box.current(data["device"])
+
+            output_device_box.current(data["device"]) if len(audio_serv.get_recording_devices()) > data["device"] else output_device_box.current(0)
 
 root = tk.Tk()
 root.title("Baxconnect")
