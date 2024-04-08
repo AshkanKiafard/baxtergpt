@@ -22,6 +22,8 @@ class ServerNode:
         self.port = port
         self.client_socket = None
 
+	setup_cameras()
+
         rospy.init_node('server_node', anonymous=True)
 
         self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -71,6 +73,19 @@ class ServerNode:
 
         rospy.loginfo("Sent the image to the client...")
 
+def setup_cameras():
+    """
+    stops left hand camera and starts head camera
+    """
+    try:
+        # close the left hand camera
+        command = "rosrun baxter_tools camera_control.py -c left_hand_camera"
+        subprocess.call(command, shell=True)
+        # open head camera
+        command = "rosrun baxter_tools camera_control.py -o head_camera"
+        subprocess.call(command, shell=True)
+    except:
+	pass
 
 if __name__ == "__main__":
     # get the required parameters from the launch file
