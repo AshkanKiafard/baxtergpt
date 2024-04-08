@@ -1,7 +1,0 @@
-#REQUIREMENTS#
-
-pvrecorder:
-pip install pvrecorderdemo
-
-simpleaudio:
-pip install simpleaudio
