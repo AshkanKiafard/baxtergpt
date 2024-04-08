@@ -55,15 +55,18 @@ class GesturesNode(object):
         :param data: json data
         """
         self.data = json.loads(data.data)
+	
+	audio_duration = 2
+        if self.data["audio_duration"]:
+            audio_duration = self.data["audio_duration"]
 
         emotion = "sigma female"
         if self.data["emotion"]:
             emotion = self.data["emotion"]
 
-        audio_duration = 2
-        if self.data["audio_duration"]:
-            audio_duration = self.data["audio_duration"]
-
+	if emotion == "looking" or emotion == "goodbye":
+	    audio_duration = 10
+        
         path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
         if os.path.exists(path):
             self.read_csv_file(path)
@@ -76,7 +79,7 @@ class GesturesNode(object):
                 self.preprocess_dataframe_and_run(audio_duration, random_play=True, emotion=emotion, last_num=num)
 
         # go to wait after each emotion
-	if emotion is not None and emotion != "goodbye" and emotion != "sigma female":
+	if emotion is not None and emotion != "goodbye" and emotion != "sigma female" and emotion != "looking":
             path = os.path.join(pkg_path, "resources/records/wait.csv")
             self.read_csv_file(path)
             self.preprocess_dataframe_and_run(10)
