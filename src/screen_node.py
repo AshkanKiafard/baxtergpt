@@ -14,7 +14,6 @@ from time import sleep
 """
 Node for sending images to Baxter's screen.
 """
-
 class ScreenNode:
 
     def __init__(self):
@@ -23,37 +22,31 @@ class ScreenNode:
 	self._loop_publisher = rospy.Publisher("screenloop_state", String, queue_size=10)
         rospack = rospkg.RosPack()
 	
-	self._FRAMERATE = 0.1
         self._pkg_path = rospack.get_path('baxtergpt')
         self._publisher = rospy.Publisher("/robot/xdisplay", Image, latch=True, queue_size=10)
-	with open(self._pkg_path + "/resources/images/framerecords/emotions.json", "r") as json_f:
+
+	with open(self._pkg_path + "/resources/images/framerecords/faces.json", "r") as json_f:
 		self._framerecords = json.load(json_f)
 		json_f.close()
 
-        self._data = {}
+	self._face = 'intro_outro'
 
-        rospy.spin()
-
+	while not rospy.is_shutdown():
+		self._play_loop(self._face)
+	
     def callback(self, data):
-        """
-        Calls back when a message is received.
+	recieved = json.loads(data.data)
+	if "face" in recieved.keys():
+		self._face = recieved["face"]
 
-        @param data: payload
-        """
-        self._data = json.loads(data.data)
+    def _play_loop(self, face):
+	if face in self._framerecords.keys():
+		for frame in self._framerecords[loop_name]:
+			if self._face is not face:
+				break
 
-        if "audio_duration" in self._data.keys() and "emotion" in self._data.keys():
-	    emotion = self._data["emotion"]
-	    if emotion in self._framerecords.keys():
-		for frame in self._framerecords[emotion]:
-			 self._publish_image("/frames/" + emotion + "_" + str(frame["frame"]) + ".png")
-			 sleep(frame["duration"])
-		self._loop_publisher.publish("stop")
-	    else:
-		self._loop_publisher.publish("loop")
-
-        else:
-            rospy.logwarn("Data does not contain emotion info!")
+			self._publish_image(face + "_" + str(frame["frame"]) + ".png")
+			sleep(frame["duration"])
 
     def _publish_image(self, filename):
         """
@@ -61,7 +54,7 @@ class ScreenNode:
 
         @param filename: image file name
         """
-        img = cv2.imread(os.path.join(self._pkg_path, "resources/images/" + filename))
+        img = cv2.imread(os.path.join(self._pkg_path, "resources/images/frames/" + filename))
         imgmsg = cv_bridge.CvBridge().cv2_to_imgmsg(img, encoding="8UC3")
         self._publisher.publish(imgmsg)
 
