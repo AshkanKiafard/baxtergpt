@@ -3,6 +3,10 @@ version: "3.1"
 nlu:
 - intent: stop
   examples: |
+<<<<<<< HEAD
+=======
+    - see you
+>>>>>>> 126eac292426ee974346662b1314c402f39cd519
     - good bye
     - good night
     - bye
