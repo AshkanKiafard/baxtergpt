@@ -65,6 +65,7 @@ def get_respond(req, context):
             emotion = "neutral"
     else:
         emotion = "neutral"
+        orig_emotion = emotion
 
     answer = answer.replace(f'[{orig_emotion}]', '').strip()
 
@@ -82,7 +83,6 @@ def describe_the_image(bytes_image=None, path=None):
     else:
         with open(path, 'rb') as image_file:
             image = image_file.read()
-        
     res = ollama.chat(
         model="llava:latest",
         messages=[

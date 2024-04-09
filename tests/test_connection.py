@@ -1,6 +1,5 @@
 import os.path, tkinter as tk
 from tkinter import StringVar, BooleanVar, ttk
-from services.audio_service import AudioService
 import socket, json
 
 
@@ -29,10 +28,6 @@ icon = tk.PhotoImage(file="../src/app/img/logo.png")
 root.iconphoto(True, icon)
 root.wm_resizable(width=False, height=False)
 
-audio_serv = AudioService(recording_method="auto")
-devices = audio_serv.get_recording_devices()
-chosen_device = StringVar(value=devices[0])
-
 entries_frame = tk.LabelFrame(root, text="Connection Settings", width=325, height=100, padx=10, pady=3)
 entries_frame.pack(padx=5, pady=0)
 connect_button_frame = tk.Frame(root, width=325, height=100)
@@ -58,7 +53,7 @@ port_entry_var = StringVar(value="12345")
 port_entry = tk.Entry(entries_frame, width=5, justify="right", textvariable=port_entry_var)
 
 # Emotion combobox
-emotions = [None, "happy", "confused", "sad", "angry", "neutral", "greeting"]
+emotions = [None, "happy", "confused", "sad", "angry", "neutral", "greeting", "highfive"]
 emotions_var = StringVar(value=emotions[0])
 emotions_combo = ttk.Combobox(entries_frame, textvariable=emotions_var, values=emotions, width=8)
 
@@ -68,7 +63,7 @@ commands_var = StringVar(value=commands[0])
 commands_combo = ttk.Combobox(entries_frame, textvariable=commands_var, values=commands, width=8)
 
 # Face combobox
-faces = [None, "happy", "confused", "sad", "angry", "neutral", "think", "hear", "wait", "into_outro", "image", "greeting"]
+faces = [None, "happy", "confused", "sad", "angry", "neutral", "think", "hear", "wait", "into_outro", "image", "greet", "goodbye"]
 faces_var = StringVar(value=emotions[0])
 faces_combo = ttk.Combobox(entries_frame, textvariable=faces_var, values=faces, width=8)
 
