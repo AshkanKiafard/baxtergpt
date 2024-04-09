@@ -95,7 +95,7 @@ class MainService:
 
                 if not user_input or len(user_input) < 2:
                     answer = "Sorry, I did not understand that, can you please repeat?"
-                    emotion = last_emotion
+                    emotion = "confused"
                     command = "out_of_scope"
                     self._send_line_to_app("[You]" + user_input)
 
@@ -114,7 +114,7 @@ class MainService:
 
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
-                        emotion = "confused"
+                        emotion = last_emotion
 
                     elif command == "describe_image":
                         answer = "Okay, let me have a look!"
