@@ -70,7 +70,7 @@ class GesturesNode(object):
         path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
         if os.path.exists(path):
             self.read_csv_file(path)
-            self.preprocess_dataframe_and_run(audio_duration)
+            self.preprocess_dataframe_and_run(audio_duration, emotion=emotion)
         elif emotion in emotions:
             num = random.randint(1, emotions[emotion])
             path = os.path.join(pkg_path, "resources/records/" + emotion + str(num) + ".csv")

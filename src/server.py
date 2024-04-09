@@ -5,6 +5,7 @@ from std_msgs.msg import String
 import gestures_node as gn
 import socket
 import subprocess
+from baxter_interface.camera import CameraController
 
 class ServerNode:
     """
@@ -81,15 +82,21 @@ def setup_cameras():
     stops left hand camera and starts head camera
     """
     try:
-       close_camera("right_hand_camera")
-       open_camera("head_camera", "1920x1080")
-    except:
+        close_camera("left_hand_camera")
+    except Exception as e:
 	pass
+
+    try:
+        open_camera("head_camera", (1280, 800))
+    except Exception as e:
+        print(e)
+    
 
 def open_camera(camera, res):
     cam = CameraController(camera)
     cam.resolution = res
-    cam.open()
+    if not cam._open:
+    	cam.open()
 
 
 def close_camera(camera):
