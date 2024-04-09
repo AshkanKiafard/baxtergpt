@@ -47,7 +47,6 @@ class MainService:
         entities_dict = {}
         image_data = b""
         previous_answer = None
-        last_emotion = "happy"
         previous_command = None
         greeting_lines = self._prescribed["greeting"]
         exit_lines = self._prescribed["exit"]
@@ -71,18 +70,20 @@ class MainService:
 
             elif not self._offline_mode and self._should_receive_image:
                 # Receive the image from server
-                self._send_to_server(emotion="looking", face="image")
+                self._send_to_server(face="image")
                 self._send_response_to_app(True, "Baxter is analyzing the image...")
                 while True:
                     chunk = self._connection_socket.recv(4096)
+
                     if 'end' in str(chunk):
                         image_data += chunk[:-3]
                         break
                     else:
                         image_data += chunk
                 answer = rep_serv.describe_the_image(bytes_image=image_data)
-                emotion = "neutral"
+                emotion = "happy"
                 self._should_receive_image = False
+
                 self._send_to_server(face="happy")
 
             else:
@@ -117,7 +118,7 @@ class MainService:
 
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
-                        emotion = last_emotion
+                        emotion = "confused"
 
                     elif command == "date":
                         current_date = datetime.date.today().strftime("%A, %B %d, %Y")
@@ -130,11 +131,11 @@ class MainService:
                         emotion = "neutral"
 
                     elif command == "high_five":
-                        answer = "Hiiiiiiiiiiiiiiigh fivvvvvvvvvvvvve"
-                        emotion = "neutral"
+                        answer = "Haiiiiiii Faaaaaaaaaaaaaaaif"
+                        emotion = "highfive"
 
                     elif command == "start_game":
-                        answer = "Okay, let's play rock paper scissors. i go first. rock, paper, scissors. What is your choice?"
+                        answer = "Okay, let's play rock paper scissors... rock, paper, scissors... What is your choice?"
                         emotion = "happy"
 
                     elif command == "choose_option" and previous_command == "start_game":
@@ -148,12 +149,12 @@ class MainService:
                             answer, emotion = decide_winner(baxter_choice, user_choice)
                           
                         else:
-                            answer = f"Sorry i did not understand your choice. Can you repeat?"
-                            emotion = "sad"
+                            answer = f"Sorry i did not understand your choice. Please, start the game again!"
+                            emotion = "confused"
 
                     elif command == "analyze_image":
                         answer = "Okay, let me have a look!"
-                        emotion = "looking"
+                        emotion = "happy"
                         self._should_receive_image = True
 
                     else:
@@ -176,7 +177,6 @@ class MainService:
             self._audio_service.play(self._output_file_path + ".wav")
 
             previous_answer = answer.replace("Okay, repeating! ", "").strip()
-            last_emotion = emotion
             previous_command = command
 
     def _send_response_to_app(self, resp_type: bool, line: str):
