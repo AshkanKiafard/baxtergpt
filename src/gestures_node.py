@@ -70,13 +70,13 @@ class GesturesNode(object):
         path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
         if os.path.exists(path):
             self.read_csv_file(path)
-            self.preprocess_dataframe_and_run(audio_duration, emotion=emotion)
+            self.preprocess_dataframe_and_run(audio_duration)
         elif emotion in emotions:
             num = random.randint(1, emotions[emotion])
             path = os.path.join(pkg_path, "resources/records/" + emotion + str(num) + ".csv")
             if os.path.exists(path):
                 self.read_csv_file(path)
-                self.preprocess_dataframe_and_run(audio_duration, random_play=True, emotion=emotion, last_num=num)
+                self.preprocess_dataframe_and_run(audio_duration, random_play=True, last_num=num)
 
         # go to wait after each emotion
 	if emotion is not None and emotion != "goodbye" and emotion != "sigma female" and emotion != "looking":
@@ -87,7 +87,7 @@ class GesturesNode(object):
         if self.data["command"] == "stop":
             tuck_arms("t")
 
-    def preprocess_dataframe_and_run(self, audio_duration, random_play=False, emotion="", last_num=0):
+    def preprocess_dataframe_and_run(self, audio_duration, random_play=False, last_num=0):
         """
         Preprocesses the table to match the time
 
