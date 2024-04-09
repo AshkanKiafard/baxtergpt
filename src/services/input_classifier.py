@@ -41,10 +41,14 @@ class InputClassifier:
         classifies the user input and returns the intent name 
 
         :param user_input: user input to the model
-        :returns: string intent name (command like stop, repeat, pause)
+        :returns: string intent name , entities dictionary
         """
         if self._agent.is_ready:
             response = await self._agent.parse_message(user_input)
-            return response["intent"]["name"]  
-        return None
+            entities_dict = {}
+            for entity in response["entities"]:
+                entities_dict[entity["entity"]] = entity["value"].lower()
+               
+            return response["intent"]["name"] , entities_dict
+        return None, {}
     

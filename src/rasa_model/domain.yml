@@ -4,13 +4,26 @@ intents:
   - stop
   - repeat
   - out_of_scope
-  - describe_image
+  - analyze_image
+  - high_five
+  - choose_option
+  - start_game
+  - date
+  - time
 
 actions:
   - action_out_of_scope
   - action_repeat_message
   - action_stop_conversation
-  - action_describe_image
+  - action_analyze_image
+  - action_game
+  - action_choice
+  - action_date
+  - action_time
+  - action_high_five
+
+entities:
+  - choice
 
 # responses:
 #   action_request:

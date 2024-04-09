@@ -48,7 +48,7 @@ class ActionStopConversation(Action):
 
 class ImageDescriptorRequest(Action):
     def name(self) -> Text:
-        return "action_describe_image"
+        return "action_analyze_image"
 
     def run(self, dispatcher: CollectingDispatcher,
             tracker: Tracker,
@@ -57,3 +57,76 @@ class ImageDescriptorRequest(Action):
         dispatcher.utter_message("describe the image")
         # Add logic to generate a response to the user's question
         return []
+    
+
+class GetTime(Action):
+    def name(self) -> Text:
+        return "action_time"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+        dispatcher.utter_message("time")
+        return []
+    
+class GetDate(Action):
+    def name(self) -> Text:
+        return "action_date"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+        dispatcher.utter_message("date")
+        return []
+    
+class PlayGame(Action):
+    def name(self) -> Text:
+        return "action_game"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+        dispatcher.utter_message("start game")
+        # Add logic to generate a response to the user's question
+        return []
+    
+class GetChoice(Action):
+    def name(self) -> Text:
+        return "action_choice"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+          # Get slot values
+        slot_value = tracker.get_slot("slot_name")  # Replace "slot_name" with the actual slot name
+        
+        # Get entity values
+        entities = tracker.latest_message.get("entities", [])
+        entity_value = None
+        for entity in entities:
+            if entity["entity"] == "entity_name":  # Replace "entity_name" with the actual entity name
+                entity_value = entity["value"]
+        
+        
+        
+        dispatcher.utter_message("choice: " + slot_value + ", " + entity_value)
+        # Add logic to generate a response to the user's question
+        return []
+    
+
+
+class ActionHighFive(Action):
+    def name(self) -> Text:
+        return "action_high_five"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+        
+        dispatcher.utter_message("high_five")
+        return []
+    

@@ -4,15 +4,13 @@ nlu:
 - intent: stop
   examples: |
     - good bye
-    - good night
     - bye
     - goodbye
-    - have a nice day
     - bye bye
     - stop
     - end the conversation
 
-- intent: describe_image
+- intent: analyze_image
   examples: |
     - what do you see
     - can you tell me what is in front of you
@@ -89,3 +87,39 @@ nlu:
     - can you say it again?
     - what did you say?
     - repeat
+
+- intent: time
+  examples: |
+    - what time is it?
+    - can you tell me the current time?
+    - what's the time?
+
+- intent: date
+  examples: |
+    - what is today's date?
+    - can you tell me the date today?
+    - what's the date?
+
+- intent: start_game
+  examples: |
+    - Let's play rock-paper-scissors
+    - Can we play rock paper scissors?
+    - Start the rock-paper-scissors game
+
+- intent: choose_option
+  examples: |
+    - I choose [rock](choice)
+    - My choice is [paper](choice)
+    - [Scissors](choice)
+    - I'll go with [rock](choice)
+    - [Paper](choice) is my pick
+    - [Scissors](choice) please
+    - My option is [rock](choice)
+    - My option is [scissors](choice)
+  
+- intent: high_five
+  examples: | 
+    - high five
+    - give me five
+    - high 5
+    - high-five

@@ -3,6 +3,8 @@ from services.audio_service import AudioService
 from services.input_classifier import InputClassifier
 from app.ui_chat_window import DialogueWindow
 import asyncio, socket, json, warnings, random
+import datetime
+
 
 class MainService:
     _connection_socket: socket
@@ -42,6 +44,7 @@ class MainService:
         classifier = InputClassifier()
         context = None
         command = None
+        entities_dict = {}
         image_data = b""
         previous_answer = None
         previous_command = None
@@ -105,7 +108,7 @@ class MainService:
 
                     # Get a command from rasa
                     self._send_response_to_app(True, "Classifying a command...")
-                    command = await classifier.classify(user_input)
+                    command, entities_dict = await classifier.classify(user_input)
 
                     if command == "stop":
                         self._audio_service.stop_recording()
@@ -117,7 +120,39 @@ class MainService:
                         answer = "Okay, repeating! " + previous_answer
                         emotion = "confused"
 
-                    elif command == "describe_image":
+                    elif command == "date":
+                        current_date = datetime.date.today().strftime("%A, %B %d, %Y")
+                        answer = "Today is "+ current_date
+                        emotion = "neutral"
+
+                    elif command == "time":
+                        current_time = datetime.datetime.now().time().strftime("%H:%M")
+                        answer = "Current time in kassel is"+ current_time
+                        emotion = "neutral"
+
+                    elif command == "high_five":
+                        answer = "Hiiiiiiiiiiiiiiigh fivvvvvvvvvvvvve"
+                        emotion = "neutral"
+
+                    elif command == "start_game":
+                        answer = "Okay, let's play rock paper scissors. i go first. rock, paper, scissors. What is your choice?"
+                        emotion = "happy"
+
+                    elif command == "choose_option" and previous_command == "start_game":
+                        choices = ["rock", "paper", "scissors"]
+                        baxter_choice = random.choice(choices)
+                        user_choice = None
+                        if "choice" in entities_dict:
+                            user_choice = entities_dict["choice"]
+
+                        if user_choice:
+                            answer, emotion = decide_winner(baxter_choice, user_choice)
+                          
+                        else:
+                            answer = f"Sorry i did not understand your choice. Can you repeat?"
+                            emotion = "sad"
+
+                    elif command == "analyze_image":
                         answer = "Okay, let me have a look!"
                         emotion = "happy"
                         self._should_receive_image = True
@@ -163,3 +198,27 @@ class MainService:
 
     def run_async(self):
         asyncio.run(self._mainloop())
+
+
+
+def decide_winner(baxter_choice, user_choice):
+    """
+    get winner messege and emotion
+    """
+    # All possible choices
+    outcomes = {
+        ('rock', 'scissors'): ('I win! Rock beats scissors.', "happy"),
+        ('scissors', 'paper'): ('I win! Scissors beats paper.', "happy"),
+        ('paper', 'rock'): ('I win! Paper beats rock.', "happy"),
+
+        ('scissors', 'rock'): ('You win! Rock beats scissors.', "sad"),
+        ('paper', 'scissors'): ('You win! Scissors beats paper.', "sad"),
+        ('rock', 'paper'): ('You win! Paper beats rock.', "sad"),
+        
+        ('rock', 'rock'): ("It's a tie! We both chose rock.", "neutral"),
+        ('paper', 'paper'): ("It's a tie!  We both chose paper.", "neutral"),
+        ('scissors', 'scissors'): ("It's a tie! We both chose scissors.", "neutral")
+    }
+    
+    return outcomes[(baxter_choice, user_choice)]
+  
