@@ -44,6 +44,7 @@ class MainService:
         command = None
         image_data = b""
         previous_answer = None
+        last_emotion = "happy"
         previous_command = None
         greeting_lines = self._prescribed["greeting"]
         exit_lines = self._prescribed["exit"]
@@ -71,16 +72,14 @@ class MainService:
                 self._send_response_to_app(True, "Baxter is analyzing the image...")
                 while True:
                     chunk = self._connection_socket.recv(4096)
-
                     if 'end' in str(chunk):
                         image_data += chunk[:-3]
                         break
                     else:
                         image_data += chunk
                 answer = rep_serv.describe_the_image(bytes_image=image_data)
-                emotion = "happy"
+                emotion = "neutral"
                 self._should_receive_image = False
-
                 self._send_to_server(face="happy")
 
             else:
@@ -96,7 +95,7 @@ class MainService:
 
                 if not user_input or len(user_input) < 2:
                     answer = "Sorry, I did not understand that, can you please repeat?"
-                    emotion = "confused"
+                    emotion = last_emotion
                     command = "out_of_scope"
                     self._send_line_to_app("[You]" + user_input)
 
@@ -142,6 +141,7 @@ class MainService:
             self._audio_service.play(self._output_file_path + ".wav")
 
             previous_answer = answer.replace("Okay, repeating! ", "").strip()
+            last_emotion = emotion
             previous_command = command
 
     def _send_response_to_app(self, resp_type: bool, line: str):

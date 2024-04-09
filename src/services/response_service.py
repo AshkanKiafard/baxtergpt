@@ -83,7 +83,6 @@ def describe_the_image(bytes_image=None, path=None):
     else:
         with open(path, 'rb') as image_file:
             image = image_file.read()
-        
     res = ollama.chat(
         model="llava:latest",
         messages=[
