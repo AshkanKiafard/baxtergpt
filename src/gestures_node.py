@@ -116,7 +116,7 @@ class GesturesNode(object):
 			last_num = num
                 self.run()
                 # recursive run for the rest of the time
-                self.preprocess_dataframe_and_run(audio_duration, random_play=random_play, emotion=emotion, last_num=last_num)
+                self.preprocess_dataframe_and_run(audio_duration, random_play=random_play, last_num=last_num)
 
     def read_csv_file(self, filepath):
         """

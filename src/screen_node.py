@@ -41,6 +41,8 @@ class ScreenNode:
 	recieved = json.loads(data.data)
 	if "face" in recieved.keys():
 		self._face = recieved["face"]
+		if self._face in ["greet", "goodbye"]:
+			self._face = "happy"
 
     def _play_loop(self, face):
 	if face in self._framerecords.keys():
