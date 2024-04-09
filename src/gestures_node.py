@@ -66,28 +66,38 @@ class GesturesNode(object):
             emotion = self.data["emotion"]
 
 	self.baxter_emotion = emotion
-	if emotion in ["looking", "goodbye", "highfive"]:
-	    audio_duration = 10
-	
-	path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
-	if os.path.exists(path):
-	    self.read_csv_file(path)
-	    self.preprocess_dataframe_and_run(audio_duration)
-	elif emotion in emotions:
-	    num = random.randint(1, emotions[emotion])
-	    path = os.path.join(pkg_path, "resources/records/" + emotion + str(num) + ".csv")
-	    if os.path.exists(path):
-	        self.read_csv_file(path)
-	        self.preprocess_dataframe_and_run(audio_duration, random_play=True, emotion=emotion, last_num=num)
+	if emotion != "thinking":
+		if emotion in ["looking", "goodbye", "highfive"]:
+		    audio_duration = 10
+		
+		path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
+		if os.path.exists(path):
+		    self.read_csv_file(path)
+		    self.preprocess_dataframe_and_run(audio_duration)
+		elif emotion in emotions:
+		    num = random.randint(1, emotions[emotion])
+		    path = os.path.join(pkg_path, "resources/records/" + emotion + str(num) + ".csv")
+		    if os.path.exists(path):
+		        self.read_csv_file(path)
+		        self.preprocess_dataframe_and_run(audio_duration, random_play=True, emotion=emotion, last_num=num)
 
-	# go to wait after each emotion
-	if emotion is not None and emotion != "goodbye" and emotion != "sigma female" and emotion != "looking":
-	    path = os.path.join(pkg_path, "resources/records/wait.csv")
-	    self.read_csv_file(path)
-	    self.preprocess_dataframe_and_run(10)
+		# go to wait after each emotion
+		if emotion is not None and emotion not in ["goodbye", "sigma female", "looking"]:
+		    pass
+		    # path = os.path.join(pkg_path, "resources/records/wait.csv")
+		    # self.read_csv_file(path)
+		    # self.preprocess_dataframe_and_run(1)
+	else:
+		path = os.path.join(pkg_path, "resources/records/thinking.csv")
+		self.read_csv_file(path)
+		endless_run("thinking")
 
         if self.data["command"] == "stop":
             tuck_arms("t")
+    
+    def endless_run(emotion):
+	while self.baxter_emotion == emotion:
+		preprocess_dataframe_and_run(1)
 		
     def preprocess_dataframe_and_run(self, audio_duration, random_play=False, emotion="", last_num=0):
         """

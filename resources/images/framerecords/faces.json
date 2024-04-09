@@ -222,5 +222,8 @@
 		{"frame": 43, "duration": 0.1},
 		{"frame": 44, "duration": 0.1},
 		{"frame": 37, "duration": 2.0}
+	],
+	"highfive": [
+		{"frame": 0, "duration": 0.1}
 	]
 }
