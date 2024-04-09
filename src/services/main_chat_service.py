@@ -203,21 +203,24 @@ class MainService:
 
 def decide_winner(baxter_choice, user_choice):
     """
-    get winner messege and emotion
+    get winner messege and emotion in rock-paper-scissors
+
+    :param baxter_choice: baxter choice [rock, paper, scissors]
+    :param user_choice: user choice [rock, paper, scissors]
     """
     # All possible choices
     outcomes = {
-        ('rock', 'scissors'): ('I win! Rock beats scissors.', "happy"),
-        ('scissors', 'paper'): ('I win! Scissors beats paper.', "happy"),
-        ('paper', 'rock'): ('I win! Paper beats rock.', "happy"),
+        ('rock', 'scissors'): ('I chose rock... I win! Rock beats scissors.', "happy"),
+        ('scissors', 'paper'): ('I chose scissors... I win! Scissors beats paper.', "happy"),
+        ('paper', 'rock'): ('I chose paper... I win! Paper beats rock.', "happy"),
 
-        ('scissors', 'rock'): ('You win! Rock beats scissors.', "sad"),
-        ('paper', 'scissors'): ('You win! Scissors beats paper.', "sad"),
-        ('rock', 'paper'): ('You win! Paper beats rock.', "sad"),
+        ('scissors', 'rock'): ('I chose scissors... You win! Rock beats scissors.', "sad"),
+        ('paper', 'scissors'): ('I chose paper...You win! Scissors beats paper.', "sad"),
+        ('rock', 'paper'): ('I chose rock... You win! Paper beats rock.', "sad"),
         
-        ('rock', 'rock'): ("It's a tie! We both chose rock.", "neutral"),
-        ('paper', 'paper'): ("It's a tie!  We both chose paper.", "neutral"),
-        ('scissors', 'scissors'): ("It's a tie! We both chose scissors.", "neutral")
+        ('rock', 'rock'): ("I chose rock... It's a tie! We both chose rock.", "neutral"),
+        ('paper', 'paper'): ("I chose paper... It's a tie!  We both chose paper.", "neutral"),
+        ('scissors', 'scissors'): ("I chose scissors... It's a tie! We both chose scissors.", "neutral")
     }
     
     return outcomes[(baxter_choice, user_choice)]
