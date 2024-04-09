@@ -48,7 +48,7 @@ class ImageSender:
         """
         payload = json.loads(data.data)
         if "command" in payload.keys():
-            if payload["command"] == "describe_image":
+            if payload["command"] == "analyze_image":
 
                 rospy.loginfo("Taking an image...")
                 self.subscriber = rospy.Subscriber("/cameras/head_camera/image", Image, self.handle_image)
