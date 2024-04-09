@@ -47,6 +47,7 @@ class MainService:
         entities_dict = {}
         image_data = b""
         previous_answer = None
+        last_emotion = ""
         previous_command = None
         greeting_lines = self._prescribed["greeting"]
         exit_lines = self._prescribed["exit"]
@@ -118,7 +119,7 @@ class MainService:
 
                     elif command == "repeat":
                         answer = "Okay, repeating! " + previous_answer
-                        emotion = "confused"
+                        emotion = last_emotion
 
                     elif command == "date":
                         current_date = datetime.date.today().strftime("%A, %B %d, %Y")
@@ -177,6 +178,7 @@ class MainService:
             self._audio_service.play(self._output_file_path + ".wav")
 
             previous_answer = answer.replace("Okay, repeating! ", "").strip()
+            last_emotion = emotion
             previous_command = command
 
     def _send_response_to_app(self, resp_type: bool, line: str):
