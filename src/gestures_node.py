@@ -64,7 +64,7 @@ class GesturesNode(object):
         if self.data["emotion"]:
             emotion = self.data["emotion"]
 
-	if emotion == "looking" or emotion == "goodbye":
+	if emotion in ["looking", "goodbye", "highfive"]:
 	    audio_duration = 10
         
         path = os.path.join(pkg_path, "resources/records/" + emotion + ".csv")
