@@ -7,10 +7,20 @@ Baxter operates on a wide range of emotions, combined with body gestures and
 facial expressions to simulate a human-like behaviour during the conversation.
 
 ## Overview
+<p>
+The following image shows an overview of the project components and their interaction. The client is used for controlling the flow and generating responses. It uses the following 3rd party services:
+
+1. Ollama models such as `neural-chat` for generating context-based conversational responses and `llava` model for analysing an image and describing its content.
+2. Google Text-To-Speech API to convert text to voice.
+3. Whisper Speech-To-Text API from openai to convert audio files to text.
+4. Rasa is used for building conversational AI and chatbots. It provides tools for natural language understanding (NLU) and dialogue management.
+
+ The server is used for receiving data from the client and controlling Baxter's movements and expressions. 
+
+<p>
 
 [![Component Diagram](resources/img/component_diagram.png)](#)
-<p>
-This image shows an overview of the project components. <p>
+
 
 ## Setup
 ### Server-side
