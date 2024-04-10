@@ -12,11 +12,10 @@ from std_msgs.msg import String
 from sensor_msgs.msg import Range, Image
 from time import sleep
 
-"""
-Node for sending images to Baxter's screen.
-"""
 class ScreenNode:
-
+    """
+    Node for sending facial animations to Baxter's screen.
+    """
     def __init__(self):
         rospy.init_node('screen_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
@@ -38,6 +37,9 @@ class ScreenNode:
 		self._play_loop(self._face)
 	
     def callback(self, data):
+	"""
+	Recieves data from server and reads its face value.
+	"""
 	recieved = json.loads(data.data)
 	if "face" in recieved.keys():
 		self._face = recieved["face"]
@@ -45,6 +47,9 @@ class ScreenNode:
 			self._face = "happy"
 
     def _play_loop(self, face):
+	"""
+	Plays an animation loop until the next face is send.
+	"""
 	if face in self._framerecords.keys():
 		for frame in self._framerecords[face]:
 			if self._face is not face:
@@ -54,6 +59,9 @@ class ScreenNode:
 			sleep(frame["duration"])
 
     def _signal_handler(self, sig, frame):
+	"""
+	Used to show an outro animation before closing the server.
+	"""
 	self._loop = False
 	self._face = 'intro_outro'
 	self._play_loop('intro_outro')

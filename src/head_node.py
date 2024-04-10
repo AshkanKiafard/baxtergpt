@@ -14,7 +14,9 @@ from time import sleep
 face_classifier = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
 class HeadNode:
-
+    """
+    Node that allows Baxter's head to follow user's position.
+    """
     def __init__(self):
         rospy.init_node('head_node', anonymous=True)
 	self.rot = 0
@@ -29,14 +31,20 @@ class HeadNode:
 
     def set_neutral(self):
         """
-        Sets the head back into a neutral pose
+        Sets the head back into a neutral pose.
         """
         self.head.set_pan(0.0)
 
     def turn_head(self, angle):
+	"""
+        Rotates head to a specific angle.
+        """
 	self.head.set_pan(angle, speed=1, timeout=0)
 
     def callback(self, data):
+        """
+        Recieves image from the head camera and searches for the user's head.
+        """
         # create an opencv image from the data
         cv_image = self.cvbridge.imgmsg_to_cv2(data, desired_encoding="passthrough")
         gray_image = cv2.cvtColor(cv_image, cv2.COLOR_BGR2GRAY)

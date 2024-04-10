@@ -15,7 +15,7 @@ import subprocess
 
 class ImageSender:
     """
-    Node for sending images to the client
+    Node for sending images to the client.
     """
     def __init__(self):
         rospy.init_node('image_sender', anonymous=True)
@@ -28,7 +28,7 @@ class ImageSender:
 
     def handle_image(self, data):
         """
-        publishes the image on the topic name 'image_to_client'
+        Publishes the image on the topic name 'image_to_client'.
 
         @param data: image data
         """
@@ -44,7 +44,7 @@ class ImageSender:
 
     def listen_for_command(self, data):
         """
-        listener for command 'describe_image'
+        Listener for command 'describe_image'.
         """
         payload = json.loads(data.data)
         if "command" in payload.keys():

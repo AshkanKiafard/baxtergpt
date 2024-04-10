@@ -21,8 +21,11 @@ emotions = {'neutral': 5}
 
 
 class GesturesNode(object):
+    """
+    Node used for moving Baxter's hands.
+    """
     def __init__(self):
-        signal.signal(signal.SIGINT, signal_handler)
+        signal.signal(signal.SIGINT, self._signal_handler)
 
         rospy.init_node('gestures_node', anonymous=True)
         rospy.Subscriber("socket_data", String, self.callback)
@@ -50,11 +53,9 @@ class GesturesNode(object):
         rospy.spin()
 
     def callback(self, data):
-        """
-        callback function when socket_data are received
-
-        :param data: json data
-        """
+	"""
+	Recieves data from server and reads its emotion and audio duration values.
+	"""
         self.data = json.loads(data.data)
 	
 	audio_duration = 2
@@ -101,7 +102,7 @@ class GesturesNode(object):
 		
     def preprocess_dataframe_and_run(self, audio_duration, random_play=False, emotion="", last_num=0):
         """
-        Preprocesses the table to match the time
+        Preprocesses the table to match the time.
 
         :param audio_duration: audio file duration in seconds
         """
@@ -132,7 +133,7 @@ class GesturesNode(object):
 
     def read_csv_file(self, filepath):
         """
-        Reads the csv table using a pandas.dataframe
+        Reads the csv table using a pandas.dataframe.
 
         :param filepath: path the csv file
         """
@@ -140,7 +141,7 @@ class GesturesNode(object):
 
     def run(self):
         """
-        Runs the gestures using the table joint positions
+        Runs the gestures using the table joint positions.
         """
         start_time = rospy.get_time()
         left = self.dataframe[["left_s0", "left_s1", "left_e0", "left_e1", "left_w0", "left_w1", "left_w2"]]
@@ -161,13 +162,19 @@ class GesturesNode(object):
                     break
 
 
-def tuck_arms(par):
-    command = "rosrun baxter_tools tuck_arms.py -" + par
-    subprocess.call(command, shell=True)
+    def _tuck_arms(self, par):
+	"""
+	Tucks Baxter's arms.
+	"""
+	command = "rosrun baxter_tools tuck_arms.py -" + par
+	subprocess.call(command, shell=True)
 
 
-def signal_handler(sig, frame):
-    tuck_arms("t")
+    def _signal_handler(self, sig, frame):
+	"""
+	Used to tuck Baxter's arms befire closing the server.
+	"""
+	tuck_arms("t")
 
 
 if __name__ == '__main__':

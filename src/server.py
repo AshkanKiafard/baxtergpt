@@ -9,7 +9,7 @@ from baxter_interface.camera import CameraController
 
 class ServerNode:
     """
-    Server for receiving instructions sent from the client to baxter 
+    Server for receiving instructions sent from the client to Baxter.
     """
     def __init__(self, host, port):
         """
@@ -37,7 +37,7 @@ class ServerNode:
 
     def start(self):
         """
-        accept clients, starts receiving messages and publishes the received _data
+        Accept clients, starts receiving messages and publishes the received _data.
         """
 
         while not rospy.is_shutdown():
@@ -60,7 +60,7 @@ class ServerNode:
 
     def close(self):
         """
-        closes the server
+        Closes the server.
         """
         rospy.loginfo("Server closed!")
         self.client_socket.close()
@@ -68,7 +68,7 @@ class ServerNode:
 
     def send_to_client(self, data):
         """
-        sends an image to the client
+        Sends an image to the client.
 
         :param data: image data
         """
@@ -79,7 +79,7 @@ class ServerNode:
 
 def setup_cameras():
     """
-    stops left hand camera and starts head camera
+    Stops left hand camera and starts head camera.
     """
     try:
         close_camera("left_hand_camera")
@@ -104,7 +104,7 @@ def close_camera(camera):
     cam.close()
 
 if __name__ == "__main__":
-    # get the required parameters from the launch file
+    # Get the required parameters from the launch file
     PORT = rospy.get_param("port")
     IP = rospy.get_param("ip")
 
