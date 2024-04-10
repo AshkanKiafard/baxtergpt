@@ -110,4 +110,4 @@ BaxterGPT recognized certain commands in users input with the help of rasa model
 - `time`: Baxter tells you the time (Say "What time it is?", etc.)
 - `stop`: Baxter stops answering and tucks itself (Say "Goodbye", "Bye!", "End the conversation", etc.)
 - `out of scope`: No command detected in user input (Say "Tell me story", etc.)
-* To see a list of examples for each command, read rasa_model/data/nlu.yml
+**To see a list of examples for each command, read rasa_model/data/nlu.yml**
