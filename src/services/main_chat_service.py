@@ -150,7 +150,7 @@ class MainService:
                             answer, emotion = decide_winner(baxter_choice, user_choice)
                           
                         else:
-                            answer = f"Sorry i did not understand your choice. Please, start the game again!"
+                            answer = f"Sorry, i did not understand your choice, so i can not decide who is the winner, but i can tell you that i chose {baxter_choice}."
                             emotion = "confused"
 
                     elif command == "analyze_image":
@@ -205,7 +205,7 @@ class MainService:
 
 def decide_winner(baxter_choice, user_choice):
     """
-    get winner messege and emotion in rock-paper-scissors
+    decide who is the winner in rock-paper-scissors game and return a message and emotion
 
     :param baxter_choice: baxter choice [rock, paper, scissors]
     :param user_choice: user choice [rock, paper, scissors]

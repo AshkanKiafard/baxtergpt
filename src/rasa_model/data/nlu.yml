@@ -9,6 +9,7 @@ nlu:
     - bye bye
     - stop
     - end the conversation
+    - see you later
 
 - intent: analyze_image
   examples: |
@@ -21,7 +22,6 @@ nlu:
 
 - intent: out_of_scope
   examples: |
-    - what time is it?
     - can you help me with something?
     - how do I get started?
     - what's the weather like today?
@@ -79,6 +79,7 @@ nlu:
     - i am doing good
     - you
 
+
 - intent: repeat
   examples: |
     - can you repeat that?
@@ -116,6 +117,9 @@ nlu:
     - [Scissors](choice) please
     - My option is [rock](choice)
     - My option is [scissors](choice)
+    - [Paper](choice)
+    - [Scissors](choice)
+    - [rock](choice)
   
 - intent: high_five
   examples: | 

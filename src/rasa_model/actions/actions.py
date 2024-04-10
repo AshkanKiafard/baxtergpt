@@ -1,8 +1,4 @@
-# This files contains your custom actions which can be used to run
-# custom Python code.
-#
-# See this guide on how to implement these action:
-# https://rasa.com/docs/rasa/custom-actions
+# This files contains custom actions which are used only for testing
 
 from typing import Any, Text, Dict, List
 from rasa_sdk import Action, Tracker
@@ -17,7 +13,6 @@ class ActionRequest(Action):
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
         dispatcher.utter_message("out_of_scope")
-        # Add logic to generate a response to the user's question
         return []
 
 class ActionRepeatMessage(Action):
@@ -28,8 +23,6 @@ class ActionRepeatMessage(Action):
             tracker: Tracker,
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
-        # latest_message = tracker.latest_message.get('text', None)
-       
         dispatcher.utter_message("repeat")
         
         return []
@@ -54,8 +47,7 @@ class ImageDescriptorRequest(Action):
             tracker: Tracker,
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
-        dispatcher.utter_message("describe the image")
-        # Add logic to generate a response to the user's question
+        dispatcher.utter_message("image analyzer")
         return []
     
 
@@ -102,13 +94,13 @@ class GetChoice(Action):
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
           # Get slot values
-        slot_value = tracker.get_slot("slot_name")  # Replace "slot_name" with the actual slot name
+        slot_value = tracker.get_slot("slot_name") 
         
         # Get entity values
         entities = tracker.latest_message.get("entities", [])
         entity_value = None
         for entity in entities:
-            if entity["entity"] == "entity_name":  # Replace "entity_name" with the actual entity name
+            if entity["entity"] == "entity_name":  
                 entity_value = entity["value"]
         
         
