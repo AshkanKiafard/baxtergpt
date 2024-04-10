@@ -3,6 +3,11 @@ from tkinter import StringVar, BooleanVar, ttk
 from services.audio_service import AudioService
 from app.ui_chat_window import DialogueWindow
 
+"""
+Launches the Baxconnect UI. Shows the settings window. 
+All settings will be saved after a successful connection and loaded upon starting the program anew.
+"""
+
 def get_connection_ip():
     return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
 
