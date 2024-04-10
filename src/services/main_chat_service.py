@@ -123,16 +123,16 @@ class MainService:
 
                     elif command == "date":
                         current_date = datetime.date.today().strftime("%A, %B %d, %Y")
-                        answer = "Today is "+ current_date
+                        answer = "Today is " + current_date
                         emotion = "neutral"
 
                     elif command == "time":
                         current_time = datetime.datetime.now().time().strftime("%H:%M")
-                        answer = "Current time in kassel is"+ current_time
+                        answer = "Current time in Kassel is " + current_time
                         emotion = "neutral"
 
                     elif command == "high_five":
-                        answer = "Haiiiiiii Faaaaaaaaaaaaaaaif"
+                        answer = "Haiiiiiii Faaaaaaaaaaaaaaaive"
                         emotion = "highfive"
 
                     elif command == "start_game":
@@ -155,7 +155,7 @@ class MainService:
 
                     elif command == "analyze_image":
                         answer = "Okay, let me have a look!"
-                        emotion = "happy"
+                        emotion = "looking"
                         self._should_receive_image = True
 
                     else:
