@@ -2,6 +2,10 @@ import os.path, tkinter as tk
 from tkinter import StringVar, BooleanVar, ttk
 import socket, json
 
+"""
+An interface for sending predetermined commands to the server.
+Specific emotions, commands, faces and durations can be selected by user.
+"""
 
 def get_connection_ip():
     return f"{connect_to_var1.get()}.{connect_to_var2.get()}.{connect_to_var3.get()}.{connect_to_var4.get()}"
