@@ -64,4 +64,7 @@ New chat can be started at any time by clicking the `Connect` button again.
 ### Commands
 BaxterGPT recognized certain commands, such as:
 - `Repeat`: Simply repeats the last sentence;
-- `What do you see`: 
+- `analyze image`: Describes the surrounding area
+- `start game`: starts a simple rock paper scissors game
+- `end game`: signal the end of the RPS game
+- `stop`: Baxter stops answering and tucks itself
