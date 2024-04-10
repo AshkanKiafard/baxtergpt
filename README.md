@@ -101,12 +101,13 @@ New chat can be started at any time by clicking the `Connect` button again.
 
 ### Commands
 BaxterGPT recognized certain commands in users input with the help of rasa model, such as:
-- `repeat`: Simply repeats the last sentence
-- `analyze image`: Describes the surrounding area
-- `high_five`: Baxter high fives you!
-- `start game`: Starts a simple rock paper scissors game
-- `date`: Baxter tells you the date
-- `time`: Baxter tells you the time
-- `stop`: Baxter stops answering and tucks itself
-- `out of scope`: No command detected in user input
-
+- `repeat`: Simply repeats the last sentence (Say "Can you repeat?", "What did you say?", etc.)
+- `analyze image`: Describes the surrounding area (Say "What are you seeing?", "Describe what you see", etc.)
+- `high_five`: Baxter high fives you! (Say "High five!", "Give me five!", etc.)
+- `start game`: Starts a simple rock paper scissors game (Say "Let's play rock paper scissors", etc.)
+- `choose_option`: Choose what you want to pick in RPS after starting the game (Say "I choose rock",  "I'll go with paper", etc.)
+- `date`: Baxter tells you the date (Say "Which date do we have?", etc.)
+- `time`: Baxter tells you the time (Say "What time it is?", etc.)
+- `stop`: Baxter stops answering and tucks itself (Say "Goodbye", "Bye!", "End the conversation", etc.)
+- `out of scope`: No command detected in user input (Say "Tell me story", etc.)
+* To see a list of examples for each command, read rasa_model/data/nlu.yml
