@@ -7,6 +7,9 @@ import datetime
 
 
 class MainService:
+    """
+    Class for chatting with baxter, connecting with server and sending relevant data to server (and UI app)
+    """
     _connection_socket: socket
     _audio_service: AudioService
     _output_win: DialogueWindow
@@ -21,16 +24,19 @@ class MainService:
 
     def __init__(self, audio_service: AudioService, output_win: DialogueWindow, offline_mode: bool = False):
         warnings.filterwarnings("ignore")
-
+        # offline mode: for testing purposes. You can chat with ollama but you will not be connected to server
         self._offline_mode = offline_mode
         self._output_win = output_win
+        # service for recording voice and playing audio
         self._audio_service = audio_service
+        # set the path, where voice recordings should be saved (and retrieved by whisper for TTS)
         self._audio_service.set_output_path(self._input_file_path)
         with open(self._prescribed_file_path) as file:
             self._prescribed = json.load(file)
 
     def connect(self, host, port):
         if not self._offline_mode:
+            # connect to server, if offline mode is off
             self._send_response_to_app(True, f"Connecting to {host}:{port}. Please wait...")
             self._connection_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:
@@ -41,20 +47,27 @@ class MainService:
             self._send_response_to_app(True, "Connection successful!")
 
     async def _mainloop(self):
+        # rasa classifier for detecting certain commands in user input (what users says in microphone)
         classifier = InputClassifier()
+        # context (history) for ollama, in order it remembers conversations
         context = None
         command = None
         entities_dict = {}
+        # image recieved from server, so lava can describe it
         image_data = b""
+        # save previous variables for some certain cases, for example when ollama has to repeat itself (when command=="repeat")
         previous_answer = None
         last_emotion = ""
         previous_command = None
+        # predefined greeting/goodbye lines that play randomly each time this class is initialized
         greeting_lines = self._prescribed["greeting"]
         exit_lines = self._prescribed["exit"]
-
+        # if conversation should end, for example when users says goodbye! (when command=="stop")
         self._should_end = False
+        # if user asks Baxter to describe its surroundings, server should capture a photo from head_camera and send it to client
         self._should_receive_image = False
 
+        # main logic of conversation. While breaks, when command "stop" is detected in user input, for example when users says goodbye!
         while True:
             if self._should_end:
                 if not self._offline_mode:
@@ -64,6 +77,7 @@ class MainService:
                 self._send_response_to_app(False, "Dialogue finished. Please restart!")
                 break
 
+            # very first thing Baxter says
             if not previous_command:
                 answer = greeting_lines[random.randint(0, len(greeting_lines)-1)]
                 emotion = "greeting"
@@ -75,7 +89,7 @@ class MainService:
                 self._send_response_to_app(True, "Baxter is analyzing the image...")
                 while True:
                     chunk = self._connection_socket.recv(4096)
-
+                    # "end" signals end of data chunk of image sent by server to client
                     if 'end' in str(chunk):
                         image_data += chunk[:-3]
                         break
@@ -84,20 +98,21 @@ class MainService:
                 answer = rep_serv.describe_the_image(bytes_image=image_data)
                 emotion = "happy"
                 self._should_receive_image = False
-
                 self._send_to_server(face="happy")
 
             else:
                 self._send_to_server(face="hear")
                 self._send_response_to_app(True, "Recording your voice...")
+                # waits until user starts speaking and records/saves it as audio file
                 self._audio_service.record()
                 self._audio_service.save_recording()
 
-                # Convert audio to text with att_serv
+                # Convert audio to text with att_serv (whisper)
                 self._send_to_server(face="wait")
                 self._send_response_to_app(True, "Translating your speech...")
                 user_input = att_serv.audio_to_text(self._input_file_path)
 
+                # user input too short or not valid
                 if not user_input or len(user_input) < 2:
                     answer = "Sorry, I did not understand that, can you please repeat?"
                     emotion = "confused"
@@ -111,6 +126,7 @@ class MainService:
                     self._send_response_to_app(True, "Classifying a command...")
                     command, entities_dict = await classifier.classify(user_input)
 
+                    # marks the end of the conversatiion
                     if command == "stop":
                         self._audio_service.stop_recording()
                         answer = exit_lines[random.randint(0, len(exit_lines)-1)]
@@ -156,6 +172,7 @@ class MainService:
                     elif command == "analyze_image":
                         answer = "Okay, let me have a look!"
                         emotion = "looking"
+                        # server should send an captured image to client so lava can describe it
                         self._should_receive_image = True
 
                     else:
@@ -163,15 +180,15 @@ class MainService:
                         self._send_response_to_app(True, "Getting a response from Baxter...")
                         answer, emotion, context = rep_serv.get_respond(user_input, context)
 
-            # Generate audio file from response with tta_serv
+            # Generate audio file from response with tta_serv (GTTS)
             self._send_response_to_app(True, "Creating Baxter's voice line...")
             tta_serv.save_text_to_speech(answer, self._output_file_path)
 
             self._send_line_to_app(f"[Baxter] ({emotion}) ({command.replace('_', ' ')}) {answer}")
-
+            
+            # audio duration is sent to server ínorder to synchronize baxter arm movement with the answer
             duration = self._audio_service.get_duration(self._output_file_path + ".wav")
             self._send_to_server(emotion=emotion, command=command, duration=duration, face=emotion)
-
 
             # Play audio file with audio_service
             self._send_response_to_app(True, "Playing Baxter's answer...")
@@ -188,12 +205,18 @@ class MainService:
             self._should_end = True
 
     def _send_line_to_app(self, line: str):
+        """
+        send a string to UI App, that is shown at the bottom of UI App
+        """
         try:
             self._output_win.add_dialogue_line(line)
         except:
             self._should_end = True
 
     def _send_to_server(self, emotion=None, command=None, face=None, duration=0):
+        """
+        if connected to server, this methods send relevant information such as emotion (for arm animation), audio duration (for synchronization), command and face emotion (for screen) to server
+        """
         if not self._offline_mode:
             self._connection_socket.sendall(bytes(
                 json.dumps({"emotion": emotion, "command": command, "audio_duration": duration, "face": face}), 'utf-8'))
