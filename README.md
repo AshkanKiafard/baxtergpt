@@ -62,9 +62,13 @@ appears on the screen. To stop the dialogue, answer with something like
 New chat can be started at any time by clicking the `Connect` button again.
 
 ### Commands
-BaxterGPT recognized certain commands, such as:
-- `Repeat`: Simply repeats the last sentence;
+BaxterGPT recognized certain commands in users input with the help of rasa model, such as:
+- `repeat`: Simply repeats the last sentence
 - `analyze image`: Describes the surrounding area
+- `high_five`: Baxter high fives you!
 - `start game`: starts a simple rock paper scissors game
-- `end game`: signal the end of the RPS game
+- `date`: tells you the date
+- `time`: tells you the time
 - `stop`: Baxter stops answering and tucks itself
+- `out of scope`: no command detected in user input
+
