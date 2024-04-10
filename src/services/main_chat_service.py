@@ -172,6 +172,7 @@ class MainService:
                     elif command == "analyze_image":
                         answer = "Okay, let me have a look!"
                         emotion = "looking"
+                        # server should send an captured image to client so lava can describe it
                         self._should_receive_image = True
 
                     else:
@@ -179,15 +180,15 @@ class MainService:
                         self._send_response_to_app(True, "Getting a response from Baxter...")
                         answer, emotion, context = rep_serv.get_respond(user_input, context)
 
-            # Generate audio file from response with tta_serv
+            # Generate audio file from response with tta_serv (GTTS)
             self._send_response_to_app(True, "Creating Baxter's voice line...")
             tta_serv.save_text_to_speech(answer, self._output_file_path)
 
             self._send_line_to_app(f"[Baxter] ({emotion}) ({command.replace('_', ' ')}) {answer}")
-
+            
+            # audio duration is sent to server ínorder to synchronize baxter arm movement with the answer
             duration = self._audio_service.get_duration(self._output_file_path + ".wav")
             self._send_to_server(emotion=emotion, command=command, duration=duration, face=emotion)
-
 
             # Play audio file with audio_service
             self._send_response_to_app(True, "Playing Baxter's answer...")
@@ -204,12 +205,18 @@ class MainService:
             self._should_end = True
 
     def _send_line_to_app(self, line: str):
+        """
+        send a string to UI App, that is shown at the bottom of UI App
+        """
         try:
             self._output_win.add_dialogue_line(line)
         except:
             self._should_end = True
 
     def _send_to_server(self, emotion=None, command=None, face=None, duration=0):
+        """
+        if connected to server, this methods send relevant information such as emotion (for arm animation), audio duration (for synchronization), command and face emotion (for screen) to server
+        """
         if not self._offline_mode:
             self._connection_socket.sendall(bytes(
                 json.dumps({"emotion": emotion, "command": command, "audio_duration": duration, "face": face}), 'utf-8'))

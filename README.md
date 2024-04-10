@@ -66,9 +66,9 @@ BaxterGPT recognized certain commands in users input with the help of rasa model
 - `repeat`: Simply repeats the last sentence
 - `analyze image`: Describes the surrounding area
 - `high_five`: Baxter high fives you!
-- `start game`: starts a simple rock paper scissors game
-- `date`: tells you the date
-- `time`: tells you the time
+- `start game`: Starts a simple rock paper scissors game
+- `date`: Baxter tells you the date
+- `time`: Baxter tells you the time
 - `stop`: Baxter stops answering and tucks itself
-- `out of scope`: no command detected in user input
+- `out of scope`: No command detected in user input
 
