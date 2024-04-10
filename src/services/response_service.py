@@ -57,10 +57,12 @@ def get_respond(req, context):
 
     context.append({'role': 'assistant', 'content': answer})
 
+    # find the emotion in text using regex
     emotion = re.search('\\[(.+?)\\]', answer)
     if emotion is not None:
         emotion = emotion.group(1).lower().strip()
         orig_emotion = emotion
+        # replace emotion if it's not a predefined emotion
         if emotion not in emotions:
             emotion = "neutral"
     else:
