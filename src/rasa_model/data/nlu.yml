@@ -119,7 +119,9 @@ nlu:
     - My option is [scissors](choice)
     - [Paper](choice)
     - [Scissors](choice)
-    - [rock](choice)
+    - [rock](choice), is my choice
+    - i chose [paper](choice).
+    - My choice is [paper](choice)!
   
 - intent: high_five
   examples: | 
