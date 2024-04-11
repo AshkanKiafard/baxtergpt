@@ -102,23 +102,8 @@ appears on the screen. To stop the dialogue, answer with something like
 
 New chat can be started at any time by clicking the `Connect` button again.
 
-### Commands
-BaxterGPT recognized certain commands in users input with the help of rasa model, such as:
-- `repeat`: Simply repeats the last sentence (Say "Can you repeat?", "What did you say?", etc.)
-- `analyze image`: Describes the surrounding area (Say "What are you seeing?", "Describe what you see", etc.)
-- `high_five`: Baxter high fives you! (Say "High five!", "Give me five!", etc.)
-- `start game`: Starts a simple rock paper scissors game (Say "Let's play rock paper scissors", etc.)
-- `choose_option`: Choose what you want to pick in RPS after starting the game (Say "I choose rock",  "I'll go with paper", etc.)
-- `date`: Baxter tells you the date (Say "Which date do we have?", etc.)
-- `time`: Baxter tells you the time (Say "What time it is?", etc.)
-- `stop`: Baxter stops answering and tucks itself (Say "Goodbye", "Bye!", "End the conversation", etc.)
-- `out of scope`: No command detected in user input (Say "Tell me story", etc.)
-
-**To see a list of examples for each command, read rasa_model/data/nlu.yml**
-
-
 ## Rasa
-### overview
+### Overview
 Rasa is used for building conversational AI. It provides tools for natural language understanding (NLU) and dialogue management.
 
 Training a model to classify user input and control the chat flow. It involves identifing the intention or the purpose behind the user input (see image below).
@@ -141,3 +126,18 @@ the trained model can be found in ``baxtergbt/rasa/models``.
 to start an interactive mode with a chatbot, navigate to `src/rasa_model` and run the following command in the termainal:
 
 > rasa shell
+
+
+### Commands and requests
+BaxterGPT recognized certain commands in users input with the help of Rasa model, such as:
+- `repeat`: Simply repeats the last sentence (Say "Can you repeat?", "What did you say?", etc.)
+- `analyze image`: Describes the surrounding area (Say "What are you seeing?", "Describe what you see", etc.)
+- `high_five`: Baxter high fives you! (Say "High five!", "Give me five!", etc.)
+- `start game`: Starts a simple rock paper scissors game (Say "Let's play rock paper scissors", etc.)
+- `choose_option`: Choose what you want to pick in RPS after starting the game (Say "I choose rock",  "I'll go with paper", etc.)
+- `date`: Baxter tells you the date (Say "Which date do we have?", etc.)
+- `time`: Baxter tells you the time (Say "What time it is?", etc.)
+- `stop`: Baxter stops answering and tucks itself (Say "Goodbye", "Bye!", "End the conversation", etc.)
+- `out of scope`: No command detected in user input (Say "Tell me story", etc.)
+
+**To see a list of examples for each command, read rasa_model/data/nlu.yml**
