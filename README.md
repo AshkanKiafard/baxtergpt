@@ -61,6 +61,9 @@ The server packages are located in the
 3. Install the requirements:
 > pip install -r requirements.txt
 
+Install this only if you want to futher develop Rasa model:
+> python -m spacy download en_core_web_sm
+
 ## Usage
 After the installation process is finished, follow this steps to start your
 first conversation.
@@ -112,3 +115,29 @@ BaxterGPT recognized certain commands in users input with the help of rasa model
 - `out of scope`: No command detected in user input (Say "Tell me story", etc.)
 
 **To see a list of examples for each command, read rasa_model/data/nlu.yml**
+
+
+## Rasa
+### overview
+Rasa is used for building conversational AI. It provides tools for natural language understanding (NLU) and dialogue management.
+
+Training a model to classify user input and control the chat flow. It involves identifing the intention or the purpose behind the user input (see image below).
+
+![Rasa nlu](resources/img/rasa_nlu.png) 
+
+
+### Training the model
+
+1. open a terminal
+2. activate the environment where rasa is installed.
+3. navigate to the ``baxtergbt/rasa/`` folder and run the following command:
+
+> rasa train nlu
+
+the trained model can be found in ``baxtergbt/rasa/models``.
+
+### Testing the model
+
+to start an interactive mode with a chatbot, navigate to `src/rasa_model` and run the following command in the termainal:
+
+> rasa shell
