@@ -61,7 +61,8 @@ The server packages are located in the
 3. Install the requirements:
 > pip install -r requirements.txt
 
-Install this only if you want to futher develop Rasa model:
+4. Run this in the terminal:
+
 > python -m spacy download en_core_web_sm
 
 ## Usage
