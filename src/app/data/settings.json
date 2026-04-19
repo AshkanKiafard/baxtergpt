@@ -7,7 +7,7 @@
     "image_prompt": "Rephrase this text as if you are seeing it with your eyes and not as an image. Answer in short sentence: "
   },
   "audio": {
-    "silence_threshold": 25,
-    "noise_threshold": 200
+    "silence_threshold": 20,
+    "noise_threshold": 600
   }
 }

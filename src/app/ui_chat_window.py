@@ -46,23 +46,23 @@ class DialogueWindow:
         self._root.mainloop()
 
     def set_response(self, response: str):
-	"""
-	Shows a current state for the dialogue in the status bar.
-	"""
+        """
+        Shows a current state for the dialogue in the status bar.
+        """
         self._response_label.configure(foreground="black")
         self._response_var.set(response)
 
     def raise_error(self, error_message):
-	"""
-	Shows an error message in the status bar.
-	"""
+        """
+        Shows an error message in the status bar.
+        """
         self._response_label.configure(foreground="red")
         self._response_var.set(error_message)
 
     def add_dialogue_line(self, line: str):
-	"""
-	Shows dialogue int whe window.
-	"""
+        """
+        Shows dialogue int whe window.
+        """
         self._chat_textbox.configure(state="normal")
         if "[You]" in line:
             self._chat_textbox.insert(tk.END, line + '\n', 'you')
@@ -76,9 +76,9 @@ class DialogueWindow:
         return True
 
     def _chat_threading(self, audio_service: AudioService, offline_mode: bool, ip: str, port: int):
-	"""
-	Launches the client.
-	"""
+        """
+        Launches the client.
+        """
         from services.main_chat_service import MainService
         main_serv = MainService(audio_service=audio_service, offline_mode=offline_mode, output_win=self)
         main_serv.connect(ip, port)

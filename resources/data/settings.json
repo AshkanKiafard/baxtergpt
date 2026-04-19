@@ -8,6 +8,6 @@
   },
   "audio": {
     "silence_threshold": 25,
-    "noise_threshold": 200
+    "noise_threshold": 500
   }
 }
