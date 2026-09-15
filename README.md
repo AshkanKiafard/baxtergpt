@@ -1,4 +1,7 @@
 # ![](resources/img/logo.png) BaxterGPT 
+
+https://github.com/user-attachments/assets/cbed0321-c155-46fa-8500-bbe40ec848b4
+
 BaxterGPT is a project that aims to establish a simple way for an interaction
 between humans and an industrial robot called Baxter. <p>
 BaxterGPT uses the lightweight `neural-chat` speech recognition model to generate
